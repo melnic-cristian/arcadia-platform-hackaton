@@ -51,7 +51,7 @@ export function Button({
 }
 
 export function Field({
-  label, value, onChangeText, secure, placeholder, multiline, maxLength, email,
+  label, value, onChangeText, secure, placeholder, multiline, maxLength, email, icon, returnKeyType, onSubmitEditing,
 }: {
   label: string;
   value: string;
@@ -61,24 +61,36 @@ export function Field({
   multiline?: boolean;
   maxLength?: number;
   email?: boolean;
+  icon?: IconName;
+  returnKeyType?: 'next' | 'go' | 'done';
+  onSubmitEditing?: () => void;
 }) {
+  const [focused, setFocused] = useState(false);
   return (
-    <View style={{ gap: 6, flex: 1 }}>
+    <View style={{ gap: 6, alignSelf: 'stretch' }}>
       <Text style={type.caption}>{label}</Text>
-      <TextInput
-        value={value}
-        onChangeText={onChangeText}
-        secureTextEntry={secure}
-        placeholder={placeholder}
-        placeholderTextColor={colors.subtle}
-        multiline={multiline}
-        maxLength={maxLength}
-        autoCapitalize={secure || email ? 'none' : 'sentences'}
-        keyboardType={email ? 'email-address' : 'default'}
-        autoComplete={email ? 'email' : secure ? 'password' : 'off'}
-        autoCorrect={false}
-        style={[styles.input, { minHeight: multiline ? 80 : 44, textAlignVertical: multiline ? 'top' : 'center' }]}
-      />
+      <View style={[styles.input, styles.row, { minHeight: multiline ? 80 : 44, paddingVertical: 0, alignItems: multiline ? 'flex-start' : 'center' }, focused ? { borderColor: colors.accent } : null]}>
+        {icon ? <Icon name={icon} color={colors.muted} size={14} /> : null}
+        <TextInput
+          value={value}
+          onChangeText={onChangeText}
+          onFocus={() => setFocused(true)}
+          onBlur={() => setFocused(false)}
+          secureTextEntry={secure}
+          placeholder={placeholder}
+          placeholderTextColor={colors.subtle}
+          multiline={multiline}
+          maxLength={maxLength}
+          autoCapitalize={secure || email ? 'none' : 'sentences'}
+          keyboardType={email ? 'email-address' : 'default'}
+          autoComplete={email ? 'email' : secure ? 'password' : 'off'}
+          textContentType={email ? 'emailAddress' : secure ? 'password' : 'none'}
+          autoCorrect={false}
+          returnKeyType={returnKeyType}
+          onSubmitEditing={onSubmitEditing}
+          style={{ flex: 1, color: colors.text, fontFamily: 'Inter', fontSize: 13, paddingVertical: 12, minHeight: multiline ? 78 : 42, textAlignVertical: multiline ? 'top' : 'center' }}
+        />
+      </View>
     </View>
   );
 }

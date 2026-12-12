@@ -20,6 +20,9 @@ const Env = z.object({
   TEAM_FAN_EMAILS: z.string().optional(),
   ARTIST_APP_URL: z.string().default('http://localhost:5176'),
   SCOUT_APP_URL: z.string().default('http://localhost:5175'),
+  RESEND_API_KEY: z.string().optional(),
+  /** Until a domain is verified in Resend, onboarding@resend.dev only delivers to the Resend account's own address. */
+  MAIL_FROM: z.string().default('Arcadia Sound <onboarding@resend.dev>'),
   S3_ENDPOINT: z.string().optional(),
   S3_BUCKET: z.string().optional(),
   S3_ACCESS_KEY_ID: z.string().optional(),

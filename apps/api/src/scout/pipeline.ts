@@ -4,6 +4,7 @@ import { config } from '../core/config';
 import { demoNow, demoToday, diffDays, localDate } from '../core/clock';
 import { db, Q, tx } from '../core/db';
 import { randomCode } from '../core/ids';
+import { resendArtistInvite, sendArtistInvite } from '../core/mail';
 import { parse } from '../core/validate';
 import { scout } from '../contracts';
 import { emit, STAFF } from '../platform/events.service';
@@ -155,7 +156,8 @@ const slugify = (s: string): string => s.toLowerCase().normalize('NFD').replace(
 /** One transaction. Signing the same prospect twice returns the first result. */
 export async function sign(user: AuthUser, id: string, raw: unknown): Promise<scout.SignResult> {
   const b = parse(scout.SignBody, raw);
-  return tx(async (q) => {
+  let mail: Parameters<typeof sendArtistInvite>[0] | null = null;
+  const result = await tx(async (q): Promise<scout.SignResult> => {
     const p = await q.one(`select id, pseudonym, genre, city, score, stage, signed_artist_id from scout_prospects where id = $1 for update`, [id]);
     if (!p) throw new NotFoundException('Artist not found');
     if (p.signed_artist_id) {
@@ -193,8 +195,11 @@ export async function sign(user: AuthUser, id: string, raw: unknown): Promise<sc
     await emit(q, 'artist.signed', { roles: STAFF }, { artistId, prospectId: id, inviteId: invite!.id });
     await emit(q, 'artist.invite_sent', { roles: STAFF }, { artistId, inviteId: invite!.id });
     await emit(q, 'scout.stage_changed', { roles: ['scout'] }, { prospectId: id, stage: 'signed' });
+    mail = { to: b.inviteEmail, artistName: p.pseudonym, invitedBy: scoutName, url: inviteUrl(invite!.code) };
     return { artistId, inviteId: invite!.id, inviteUrl: inviteUrl(invite!.code), onboardingDone: 2 };
   });
+  if (mail) sendArtistInvite(mail);
+  return result;
 }
 
 export async function signed(): Promise<scout.SignedRow[]> {
@@ -218,16 +223,18 @@ export async function signed(): Promise<scout.SignedRow[]> {
   }));
 }
 
-/** "Resend" on the Signed page. No e-mail goes out in the demo: the link and QR code are on the page. */
+/** "Resend" on the Signed page. E-mails the invite again when mail is set up; the link and QR code stay on the page. */
 export async function resendInvite(prospectId: string): Promise<{ sentAt: string }> {
-  return tx(async (q) => {
+  const inv = await tx(async (q) => {
     const inv = await q.one<{ id: string; artist_id: string; sent_at: Date }>(
       `update artist_invites set sent_at = now() where id = (
          select i.id from artist_invites i join scout_prospects p on p.signed_artist_id = i.artist_id where p.id = $1 and i.accepted_at is null order by i.sent_at desc limit 1)
        returning id, artist_id, sent_at`, [prospectId]);
     if (!inv) throw new BadRequestException('There is no open invite for this artist');
     await emit(q, 'artist.invite_sent', { roles: STAFF }, { artistId: inv.artist_id, inviteId: inv.id });
-    return { sentAt: inv.sent_at.toISOString() };
+    return inv;
   });
+  void resendArtistInvite(inv.id);
+  return { sentAt: inv.sent_at.toISOString() };
 }
 export { spikeSince };

@@ -3,6 +3,7 @@ import type { AuthUser } from '../core/auth';
 import { demoNow, demoToday, diffDays, lastDataDay } from '../core/clock';
 import { config } from '../core/config';
 import { db, Q, tx } from '../core/db';
+import { resendArtistInvite } from '../core/mail';
 import { parse } from '../core/validate';
 import { management } from '../contracts';
 import { emit, STAFF } from '../platform/events.service';
@@ -137,15 +138,16 @@ async function artistOr404(id: string, q: Q = db) {
 }
 
 export async function resendInvite(artistId: string): Promise<{ sentAt: string }> {
-  return tx(async (q) => {
+  const inv = await tx(async (q) => {
     await artistOr404(artistId, q);
     const inv = await q.one<{ id: string; sent_at: Date }>(
       `update artist_invites set sent_at = now() where id = (select id from artist_invites where artist_id = $1 and accepted_at is null order by sent_at desc limit 1) returning id, sent_at`, [artistId]);
     if (!inv) throw new BadRequestException('There is no open invite for this artist');
-    // No e-mail is sent in the demo: the invite link and QR code are on the Scout "Signed" page.
     await emit(q, 'artist.invite_sent', { roles: STAFF }, { artistId, inviteId: inv.id });
-    return { sentAt: inv.sent_at.toISOString() };
+    return inv;
   });
+  void resendArtistInvite(inv.id);
+  return { sentAt: inv.sent_at.toISOString() };
 }
 
 export async function createFanPage(artistId: string): Promise<{ ok: true }> {

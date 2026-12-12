@@ -23,7 +23,7 @@ MCP budget — fetch each frame once, then work from the saved copy). Pass the U
 
 | What | Path |
 |---|---|
-| Repo | TBD (GitHub URL — platform, H0) |
+| Repo | `git@github.com:melnic-cristian/arcadia-platform-hackaton.git` (branch `init-project`) |
 | Rules for every session | `CLAUDE.md` (root) |
 | Specs | `docs/spec/` — README, PRODUCT, ARCHITECTURE, DATA-MODEL, SEED, API, DESIGN, FLOWS, SCOUT-DATA, AI, DEPLOY, BUILD-PLAN, PROMPTS, CONNECT, `workstreams/<session>.md` |
 | Notes written during the build | `docs/notes/<session>.md`, `docs/notes/deploy-log.md`, `docs/notes/qa-<app>.md` |
@@ -42,7 +42,7 @@ pre-event work: never used, read or changed.
 | Service | URL | Filled by |
 |---|---|---|
 | Custom domains (optional, Cloudflare) | TBD — DEPLOY §4a | platform + human |
-| API | TBD `https://…/api` (health: `/api/health`) | platform, Sync 1 |
+| API | `https://api-production-66b96e10.up.railway.app/api` (health: `/api/health`) | platform, 12 Dec |
 | Fan web | TBD | platform, Sync 1 |
 | Management web | TBD | platform, Sync 1 |
 | Scout web | TBD | platform, Sync 1 |

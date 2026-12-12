@@ -1,0 +1,15 @@
+# Deploy log
+
+| When (Bucharest) | Commit | What | Result |
+|---|---|---|---|
+| 12 Dec 2026 11:05 | 6eada01 + Dockerfile | First deploy. Created Postgres and `api` in project Arcadia; `railway up -s api` from the local checkout | Seed 29 s; smoke passed (health, 4 logins, sync, 403/401 checks) |
+
+## How to deploy the API
+
+From the repo root, on a laptop where `railway login` and `railway link` (project Arcadia, production) are done:
+
+    railway up -s api --ci
+    railway run -s api node scripts/smoke/smoke.mjs --base https://api-production-66b96e10.up.railway.app
+
+`railway up` uploads the local checkout (not GitHub). The service builds `apps/api/Dockerfile` with the repo root as
+context (variable `RAILWAY_DOCKERFILE_PATH`), because the API imports `packages/contracts` by path.

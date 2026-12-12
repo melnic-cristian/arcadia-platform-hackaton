@@ -75,7 +75,7 @@ export function PerformanceScreen({ route, navigation }: NativeStackScreenProps<
               {data.weekly.length ? (
                 <Card>
                   <Text style={type.smallStrong}>Weekly</Text>
-                  <LineChart you={data.weekly.map((w) => w.you)} compare={data.weekly.map((w) => w.average)} labels={data.weekly.map((w) => w.week)} />
+                  <LineChart you={data.weekly.map((w) => w.you)} compare={data.weekly.map((w) => w.average)} labels={data.weekly.map((w) => w.week)} names={['You', `Your ${data.weekly.length}-week average`]} />
                   {data.weeklyAnnotation ? <Text style={type.caption}>{data.weeklyAnnotation}</Text> : null}
                 </Card>
               ) : null}

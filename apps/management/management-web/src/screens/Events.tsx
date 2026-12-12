@@ -104,10 +104,11 @@ function EventBody({ e }: { e: EventAnalytics }) {
             <div className="card-head"><h3 className="h3">Sales pace with forecast</h3><Legend items={[{ label: 'This show' }, { label: 'Usual', compare: true }]} /></div>
             <LineChart height={160} max={100}
               series={[
-                { points: pts.map((p) => p.usual), compare: true, dashed: true },
-                { points: pts.map((p) => p.forecast), color: 'var(--warning)', dashed: true },
-                { points: pts.map((p) => p.actual) },
+                { points: pts.map((p) => p.usual), compare: true, dashed: true, name: 'Usual' },
+                { points: pts.map((p) => p.forecast), color: 'var(--warning)', dashed: true, name: 'Forecast' },
+                { points: pts.map((p) => p.actual), name: 'This show' },
               ]}
+              labels={pts.map((p) => (p.daysOut === 0 ? 'Show day' : `${p.daysOut} days out · ${f.dateMedium(p.date)}`))} format={(v) => `${pct(v)} sold`}
               ticks={ticks} note={e.kpis.forecast.pct != null ? `Forecast: ${pct(e.kpis.forecast.pct)} sold on show day if nothing changes` : e.paceChart.note} />
             <p className="micro">Last 7 days: {num(e.last7.tickets)} tickets{e.last7.usual != null ? ` · usual for this stage: ${num(e.last7.usual)}` : ''}.</p>
           </div>

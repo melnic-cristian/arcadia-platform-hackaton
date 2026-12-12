@@ -109,7 +109,8 @@ function Series({ p }: { p: ProspectProfile }) {
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}><View style={{ width: 10, height: 3, backgroundColor: colors.accent }} /><Text style={type.micro}>{p.pseudonym}</Text></View>
         {s.median.length ? <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}><View style={{ width: 10, height: 3, backgroundColor: colors.chartCompare }} /><Text style={type.micro}>Median tracked artist</Text></View> : null}
       </View>
-      <LineChart you={s.points.map((x) => x.value)} compare={s.median.map((x) => x.value)} ticks={[`${n} days ago`, `${Math.round(n / 2)} days`, 'Today']} />
+      <LineChart you={s.points.map((x) => x.value)} compare={s.median.map((x) => x.value)} ticks={[`${n} days ago`, `${Math.round(n / 2)} days`, 'Today']}
+        labels={s.points.map((x) => new Date(x.date).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }))} names={[p.pseudonym, 'Median tracked artist']} />
       {s.annotation ? <Text style={[type.caption, { color: colors.warning }]}>{s.annotation.text}</Text> : null}
     </Card>
   );

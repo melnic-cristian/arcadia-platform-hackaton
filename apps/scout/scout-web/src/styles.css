@@ -291,3 +291,15 @@ p { margin: 0; }
 @media (min-width: 768px) {
   .show-phone { display: none !important; }
 }
+
+/* Chart hover: guide line, dots and a tooltip with the exact values (ui/ui.tsx). */
+.chart-hover { cursor: crosshair; touch-action: pan-y; }
+.chart-hover .chart { display: block; }
+.chart-guide { position: absolute; top: 0; bottom: 0; width: 1px; background: var(--border-strong); pointer-events: none; }
+.chart-dot { position: absolute; width: 9px; height: 9px; border-radius: 50%; transform: translate(-50%, -50%); box-shadow: 0 0 0 2px var(--surface); pointer-events: none; }
+.chart-tip { position: absolute; top: 0; z-index: 2; min-width: 150px; padding: 8px 10px; border-radius: 10px; background: var(--surface-2); border: 1px solid var(--border-strong); box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35); pointer-events: none; display: flex; flex-direction: column; gap: 4px; }
+.chart-tip-label { font: 600 12px/1.3 var(--sans); color: var(--muted); }
+.chart-tip-row { display: flex; align-items: center; gap: 6px; font: 500 12px/1.3 var(--sans); color: var(--text); white-space: nowrap; }
+.chart-tip-row i { width: 8px; height: 8px; border-radius: 2px; flex: none; }
+.chart-tip-row span { flex: 1; color: var(--muted); }
+.chart-tip-row b { font-weight: 700; }

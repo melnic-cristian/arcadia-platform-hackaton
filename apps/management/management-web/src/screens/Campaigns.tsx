@@ -239,7 +239,8 @@ function Results({ c }: { c: Campaign }) {
               <div className="col">
                 <div className="card">
                   <div className="card-head"><h3 className="h3">{c.type === 'offer' ? 'Tickets' : 'Opens'} from this campaign · first 72 hours</h3><Legend items={[{ label: 'This campaign' }, { label: 'Typical campaign', compare: true }]} /></div>
-                  <LineChart height={150} series={[{ points: r.chart.series.map((p) => p.typical), compare: true, dashed: true }, { points: r.chart.series.map((p) => p.campaign) }]} ticks={ticks} note={r.chart.note} />
+                  <LineChart height={150} series={[{ points: r.chart.series.map((p) => p.typical), compare: true, dashed: true, name: 'Typical campaign' }, { points: r.chart.series.map((p) => p.campaign), name: 'This campaign' }]} ticks={ticks}
+                    labels={r.chart.series.map((p) => (p.hour === 0 ? 'Sent' : `${p.hour} h after sending`))} format={(v) => `${num(Math.round(v))} ${c.type === 'offer' ? 'tickets' : 'opens'}`} note={r.chart.note} />
                 </div>
                 {r.event ? <><Overline>Event now</Overline><ShowRow e={r.event} was={r.wasPct} /></> : null}
               </div>

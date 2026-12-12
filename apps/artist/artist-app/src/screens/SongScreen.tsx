@@ -44,6 +44,7 @@ export function SongScreen({ route, navigation }: NativeStackScreenProps<RootPar
                     you={data.daily.map((day) => day.plays)}
                     compare={data.previousReleaseTitle ? data.daily.map((day) => day.previousRelease) : undefined}
                     labels={data.daily.map((day) => day.label)}
+                    names={[data.title, data.previousReleaseTitle ? `"${data.previousReleaseTitle}" at the same age` : undefined]}
                   />
                   {data.previousReleaseTitle ? <Text style={type.micro}>Dashed line: {data.previousReleaseTitle}</Text> : null}
                   {data.annotation ? <Text style={type.caption}>{data.annotation}</Text> : null}

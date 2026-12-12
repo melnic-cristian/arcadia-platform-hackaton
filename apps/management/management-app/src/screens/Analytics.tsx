@@ -104,7 +104,7 @@ export function ReleasesView() {
                     <Card>
                       <T v="h3">{d.release.title} · daily plays</T>
                       <Legend items={[{ label: d.release.title }, ...(d.release.prevTitle ? [{ label: d.release.prevTitle, compare: true }] : [])]} />
-                      <LineChart series={[{ points: d.chart.points.map((p) => p.previous), compare: true, dashed: true }, { points: d.chart.points.map((p) => p.current) }]} ticks={pickTicks(d.chart.points.map((p) => `Day ${p.day}`), 3)} note={d.chart.note} />
+                      <LineChart series={[{ points: d.chart.points.map((p) => p.previous), compare: true, dashed: true, name: d.release.prevTitle ?? 'Previous release' }, { points: d.chart.points.map((p) => p.current), name: d.release.title }]} labels={d.chart.points.map((p) => (p.day === 0 ? 'Release day' : `Day ${p.day}`))} format={(v) => `${f.compact(v)} plays`} ticks={pickTicks(d.chart.points.map((p) => `Day ${p.day}`), 3)} note={d.chart.note} />
                     </Card>
                     <Card>{d.split.map((s) => <ShareRow key={s.channel} label={s.label} pct={(s.plays / Math.max(1, ...d.split.map((x) => x.plays))) * 100} value={k(s.plays)} />)}</Card>
                     <Button label="See all channels" tone="secondary" onPress={() => nav.navigate('Song', { id: d.release.trackId })} />
@@ -143,7 +143,7 @@ export function SongsChannel({ channel }: { channel: 'spotify' | 'apple_music' }
                 <Card>
                   <T v="h3">{channel === 'spotify' ? 'Streams' : 'Plays'} per day</T>
                   <Legend items={[{ label: d.track.title }, { label: `${d.track.artist} average`, compare: true }]} />
-                  <LineChart series={[{ points: d.chart.points.map((p) => p.average), compare: true, dashed: true }, { points: d.chart.points.map((p) => p.track) }]} ticks={pickTicks(d.chart.points.map((p) => p.label), 3)} note={d.chart.note} />
+                  <LineChart series={[{ points: d.chart.points.map((p) => p.average), compare: true, dashed: true, name: `${d.track.artist} song average` }, { points: d.chart.points.map((p) => p.track), name: d.track.title }]} labels={d.chart.points.map((p) => p.label)} format={f.compact} ticks={pickTicks(d.chart.points.map((p) => p.label), 3)} note={d.chart.note} />
                 </Card>
                 {d.sources.length ? <Card><T v="overline">Where {channel === 'spotify' ? 'streams' : 'plays'} come from</T>{d.sources.map((x) => <ShareRow key={x.label} label={x.label} pct={x.sharePct} />)}</Card> : null}
                 {d.playlists.length ? <Card><T v="overline">Top playlists</T>{d.playlists.map((p) => <View key={p.name}><T v="smallStrong">{p.name}</T><T v="micro">{[p.kind, p.followers != null ? `${k(p.followers)} followers` : null].filter(Boolean).join(' · ')}</T></View>)}</Card> : null}
@@ -177,7 +177,7 @@ export function YouTubeView() {
             <Card><T v="h3">Videos</T>{q.data.videos.slice(0, 8).map((x) => <MediaRow key={x.id} icon="play" title={x.title} sub={`${x.artist} · ${x.kind} · ${mmss(x.durationSec)}`} value={k(x.views)} changePct={x.changePct} on={x.id === id} onPress={() => setSel(x.id)} />)}</Card>
             {d ? (
               <>
-                <Card><T v="h3">{d.video.title}</T><LineChart series={[{ points: d.chart.points.map((p) => p.views), color: colors.danger }]} ticks={pickTicks(d.chart.points.map((p) => p.label), 3)} note={d.chart.note} /></Card>
+                <Card><T v="h3">{d.video.title}</T><LineChart series={[{ points: d.chart.points.map((p) => p.views), color: colors.danger, name: 'Views' }]} labels={d.chart.points.map((p) => p.label)} format={f.compact} ticks={pickTicks(d.chart.points.map((p) => p.label), 3)} note={d.chart.note} /></Card>
                 <Card><T v="overline">Audience retention</T>{d.retention.map((r) => <ShareRow key={r.label} label={r.label} pct={r.pct} />)}</Card>
                 <Card><T v="overline">Traffic sources</T>{d.traffic.map((t) => <ShareRow key={t.label} label={t.label} pct={t.sharePct} />)}</Card>
               </>

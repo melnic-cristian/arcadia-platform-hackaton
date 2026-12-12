@@ -67,7 +67,7 @@ export function PerformancePage() {
                         <span className="small-strong">Streams per week, {data.channelLabel.toLowerCase()}</span>
                         <Legend you="You" compare={`Your ${data.weekly.length}-week average`} />
                       </div>
-                      <LineChart you={data.weekly.map((w) => w.you)} compare={data.weekly.map((w) => w.average)} labels={data.weekly.map((w) => w.week)} />
+                      <LineChart you={data.weekly.map((w) => w.you)} compare={data.weekly.map((w) => w.average)} labels={data.weekly.map((w) => w.week)} names={['You', `Your ${data.weekly.length}-week average`]} />
                       {data.weeklyAnnotation ? <p className="caption warning">{data.weeklyAnnotation}</p> : null}
                     </Card>
                   ) : null}
@@ -166,6 +166,7 @@ export function SongPage() {
                         you={data.daily.map((d) => d.plays)}
                         compare={data.previousReleaseTitle ? data.daily.map((d) => d.previousRelease) : undefined}
                         labels={data.daily.map((d) => d.label)}
+                        names={[data.title, data.previousReleaseTitle ? `"${data.previousReleaseTitle}" at the same age` : undefined]}
                       />
                       {data.annotation ? <p className="caption warning">{data.annotation}</p> : null}
                     </Card>

@@ -78,7 +78,7 @@ function SalesView() {
             <Card>
               <T v="h3">Ticket revenue · {d.filters.label.toLowerCase()}</T>
               <Legend items={[{ label: d.filters.label }, ...(d.filters.prevLabel ? [{ label: d.filters.prevLabel.replace(/^vs /, ''), compare: true }] : [])]} />
-              <LineChart series={[{ points: cum(d.revenueChart.series.map((p) => p.previous)), compare: true, dashed: true }, { points: cum(d.revenueChart.series.map((p) => p.current)) }]} ticks={pickTicks(d.revenueChart.series.map((p) => p.label), 3)} />
+              <LineChart series={[{ points: cum(d.revenueChart.series.map((p) => p.previous)), compare: true, dashed: true, name: d.filters.prevLabel?.replace(/^vs /, '') ?? 'Before' }, { points: cum(d.revenueChart.series.map((p) => p.current)), name: d.filters.label }]} labels={d.revenueChart.series.map((p) => p.label)} format={lei} ticks={pickTicks(d.revenueChart.series.map((p) => p.label), 3)} />
             </Card>
             <Overline>News, analysed by AI</Overline>
             {d.news.slice(0, 3).map((n) => <NewsCard key={n.id} n={n} now={opts.data?.now} />)}

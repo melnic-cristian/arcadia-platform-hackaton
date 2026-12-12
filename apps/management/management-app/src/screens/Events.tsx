@@ -89,7 +89,8 @@ function Body({ e }: { e: EventAnalytics }) {
       <Card>
         <Row><T v="h3" style={{ flex: 1 }}>Sales pace with forecast</T><StatusBadge label={s.label} tone={s.tone} /></Row>
         <Legend items={[{ label: 'This show' }, { label: 'Usual', compare: true }]} />
-        <LineChart max={100} series={[{ points: pts.map((p) => p.usual), compare: true, dashed: true }, { points: pts.map((p) => p.forecast), color: colors.warning, dashed: true }, { points: pts.map((p) => p.actual) }]}
+        <LineChart max={100} series={[{ points: pts.map((p) => p.usual), compare: true, dashed: true, name: 'Usual' }, { points: pts.map((p) => p.forecast), color: colors.warning, dashed: true, name: 'Forecast' }, { points: pts.map((p) => p.actual), name: 'This show' }]}
+          labels={pts.map((p) => (p.daysOut === 0 ? 'Show day' : `${p.daysOut} days out · ${f.dateMedium(p.date)}`))} format={(v) => `${pct(v)} sold`}
           ticks={ticks} note={e.kpis.forecast.pct != null ? `Forecast: ${pct(e.kpis.forecast.pct)} sold on show day if nothing changes` : null} />
         <T v="micro">Last 7 days: {num(e.last7.tickets)} tickets{e.last7.usual != null ? ` · usual for this stage: ${num(e.last7.usual)}` : ''}.</T>
       </Card>

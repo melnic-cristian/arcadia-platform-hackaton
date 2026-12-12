@@ -82,7 +82,8 @@ function SalesView() {
                   <div className="card-head"><h3 className="h3">Ticket revenue · {d.filters.label.toLowerCase()}{prev ? ` vs ${prev}` : ''}</h3><Legend items={[{ label: d.filters.label }, ...(prev ? [{ label: cap(prev), compare: true }] : [])]} /></div>
                   {d.revenueChart.series.length ? (
                     <LineChart height={150}
-                      series={[{ points: cum(d.revenueChart.series.map((p) => p.previous)), compare: true, dashed: true }, { points: cum(d.revenueChart.series.map((p) => p.current)) }]}
+                      series={[{ points: cum(d.revenueChart.series.map((p) => p.previous)), compare: true, dashed: true, name: prev ? cap(prev) : 'Before' }, { points: cum(d.revenueChart.series.map((p) => p.current)), name: d.filters.label }]}
+                      labels={d.revenueChart.series.map((p) => p.label)} format={lei}
                       ticks={pickTicks(d.revenueChart.series.map((p) => p.label), 4)} note={d.revenueChart.note} />
                   ) : <p className="small" style={{ color: 'var(--muted)' }}>No ticket income in this period.</p>}
                 </div>

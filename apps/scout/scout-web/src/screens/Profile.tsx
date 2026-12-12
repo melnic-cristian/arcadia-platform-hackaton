@@ -156,7 +156,8 @@ function Series({ p }: { p: ProspectProfile }) {
         <span className="small-strong">{s.label}, last {n} days</span>
         <Legend items={[{ label: p.pseudonym }, ...(s.median.length ? [{ label: 'Median tracked artist', compare: true }] : [])]} />
       </div>
-      <LineChart you={s.points.map((x) => x.value)} compare={s.median.map((x) => x.value)} ticks={ticks} />
+      <LineChart you={s.points.map((x) => x.value)} compare={s.median.map((x) => x.value)} ticks={ticks}
+        labels={s.points.map((x) => new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }).format(new Date(x.date)))} names={[p.pseudonym, 'Median tracked artist']} />
       {s.annotation ? (
         <div className="row top">
           {s.annotation.ai ? <AiTag /> : null}

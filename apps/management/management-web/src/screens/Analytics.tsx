@@ -123,7 +123,8 @@ export function ReleasesView() {
                   </div>
                   <div className="card">
                     <div className="card-head"><h3 className="h3">{d.release.title} · daily plays since release</h3><Legend items={[{ label: d.release.title }, ...(d.release.prevTitle ? [{ label: d.release.prevTitle, compare: true }] : [])]} /></div>
-                    <LineChart height={150} series={[{ points: d.chart.points.map((p) => p.previous), compare: true, dashed: true }, { points: d.chart.points.map((p) => p.current) }]}
+                    <LineChart height={150} series={[{ points: d.chart.points.map((p) => p.previous), compare: true, dashed: true, name: d.release.prevTitle ?? 'Previous release' }, { points: d.chart.points.map((p) => p.current), name: d.release.title }]}
+                      labels={d.chart.points.map((p) => (p.day === 0 ? 'Release day' : `Day ${p.day}`))} format={(v) => `${compact(v)} plays`}
                       ticks={pickTicks(d.chart.points.map((p) => (p.day === 0 ? 'Release day' : `Day ${p.day}`)), 4)} note={d.chart.note} />
                   </div>
                   <div className="card">
@@ -186,7 +187,7 @@ function SongsChannel({ channel }: { channel: 'spotify' | 'apple_music' }) {
                     <div className="col">
                       <div className="card">
                         <div className="card-head"><h3 className="h3">{channel === 'spotify' ? 'Streams' : 'Plays'} per day</h3><Legend items={[{ label: d.track.title }, { label: `${d.track.artist} song average`, compare: true }]} /></div>
-                        <LineChart height={140} series={[{ points: d.chart.points.map((p) => p.average), compare: true, dashed: true }, { points: d.chart.points.map((p) => p.track) }]} ticks={pickTicks(d.chart.points.map((p) => p.label), 4)} note={d.chart.note} />
+                        <LineChart height={140} series={[{ points: d.chart.points.map((p) => p.average), compare: true, dashed: true, name: `${d.track.artist} song average` }, { points: d.chart.points.map((p) => p.track), name: d.track.title }]} labels={d.chart.points.map((p) => p.label)} format={compact} ticks={pickTicks(d.chart.points.map((p) => p.label), 4)} note={d.chart.note} />
                       </div>
                       {d.sources.length ? <div className="card"><span className="overline">Where {channel === 'spotify' ? 'streams' : 'plays'} come from</span>{d.sources.map((x) => <ShareRow key={x.label} label={x.label} pct={x.sharePct} />)}</div> : null}
                     </div>
@@ -253,7 +254,7 @@ export function YouTubeView() {
                       <KpiTile label="Watch time" value={`${compact(Math.round(d.video.watchMinutes / 60))} h`} />
                       <KpiTile label="Avg. view duration" value={d.video.avgViewSec != null ? mmss(d.video.avgViewSec) : '—'} sub={`of ${mmss(d.video.durationSec)}`} />
                     </div>
-                    <div className="card"><h3 className="h3">Views per day</h3><LineChart height={140} series={[{ points: d.chart.points.map((p) => p.views), color: 'var(--danger)' }]} ticks={pickTicks(d.chart.points.map((p) => p.label), 4)} note={d.chart.note} /></div>
+                    <div className="card"><h3 className="h3">Views per day</h3><LineChart height={140} series={[{ points: d.chart.points.map((p) => p.views), color: 'var(--danger)', name: 'Views' }]} labels={d.chart.points.map((p) => p.label)} format={compact} ticks={pickTicks(d.chart.points.map((p) => p.label), 4)} note={d.chart.note} /></div>
                     <div className="cols halves">
                       <div className="card"><span className="overline">Audience retention</span>{d.retention.map((r) => <ShareRow key={r.label} label={r.label} pct={r.pct} />)}</div>
                       <div className="card"><span className="overline">Traffic sources</span>{d.traffic.map((t) => <ShareRow key={t.label} label={t.label} pct={t.sharePct} />)}</div>

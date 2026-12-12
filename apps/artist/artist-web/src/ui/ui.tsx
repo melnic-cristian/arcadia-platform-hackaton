@@ -121,7 +121,7 @@ export function Legend({ you, compare }: { you: string; compare?: string | null 
   );
 }
 
-export function LineChart({ you, compare, labels }: { you: number[]; compare?: (number | null)[]; labels: string[] }) {
+export function LineChart({ you, compare, labels, names = ['You', 'Your average'], format = chartNumber }: { you: number[]; compare?: (number | null)[]; labels: string[]; names?: [string, string?]; format?: (v: number) => string }) {
   const w = 600;
   const h = 130;
   const values = [...you, ...(compare ?? []).filter((n): n is number => n != null)];
@@ -136,6 +136,8 @@ export function LineChart({ you, compare, labels }: { you: number[]; compare?: (
     : [0, Math.round((labels.length - 1) / 3), Math.round(((labels.length - 1) * 2) / 3), labels.length - 1].map((i) => ({ l: labels[i], i }));
   return (
     <div>
+      <ChartHover n={you.length} h={h} label={(i) => labels[i] ?? null} format={format}
+        rows={[...(compare ? [{ name: names[1] ?? 'Average', color: 'var(--compare)', values: compare, y }] : []), { name: names[0], color: 'var(--accent)', values: you, y }]}>
       <svg className="chart" viewBox={`0 0 ${w} ${h}`} preserveAspectRatio="none" role="img" aria-label="Chart">
         {[0, 1, 2, 3].map((i) => (
           <line key={i} x1={0} x2={w} y1={(h / 3) * i + (i === 3 ? -0.5 : 0.5)} y2={(h / 3) * i + (i === 3 ? -0.5 : 0.5)} stroke="var(--border)" strokeWidth={1} vectorEffect="non-scaling-stroke" />
@@ -143,10 +145,44 @@ export function LineChart({ you, compare, labels }: { you: number[]; compare?: (
         {compare ? <path d={path(compare)} stroke="var(--compare)" strokeWidth={2} fill="none" vectorEffect="non-scaling-stroke" /> : null}
         <path d={path(you)} stroke="var(--accent)" strokeWidth={3} fill="none" strokeLinecap="round" vectorEffect="non-scaling-stroke" />
       </svg>
+      </ChartHover>
       <div className="chart-ticks">{ticks.map((t) => <span key={`${t.i}-${t.l}`} className="micro subtle">{t.l}</span>)}</div>
     </div>
   );
 }
+
+/** Hover (or touch) layer for a line chart: guide line, a dot per series and a tooltip with the exact values. */
+function ChartHover({ n, h, rows, label, format, children }: {
+  n: number; h: number; label: (i: number) => string | null; format: (v: number) => string;
+  rows: { name: string; color: string; values: (number | null)[]; y: (v: number) => number }[]; children: ReactNode;
+}) {
+  const [hover, setHover] = useState<number | null>(null);
+  const pick = (clientX: number, el: HTMLElement) => {
+    const r = el.getBoundingClientRect();
+    setHover(Math.round(Math.min(1, Math.max(0, (clientX - r.left) / r.width)) * Math.max(1, n - 1)));
+  };
+  const at = hover == null ? [] : rows.map((r, i) => ({ ...r, i, v: r.values[hover] })).filter((r): r is typeof r & { v: number } => r.v != null);
+  const left = hover == null ? 0 : (hover / Math.max(1, n - 1)) * 100;
+  return (
+    <div className="chart-hover" style={{ position: 'relative' }}
+      onMouseMove={(e) => pick(e.clientX, e.currentTarget)} onMouseLeave={() => setHover(null)}
+      onTouchStart={(e) => pick(e.touches[0]!.clientX, e.currentTarget)} onTouchMove={(e) => pick(e.touches[0]!.clientX, e.currentTarget)} onTouchEnd={() => setHover(null)}>
+      {children}
+      {hover != null && at.length ? (
+        <>
+          <div className="chart-guide" style={{ left: `${left}%` }} />
+          {at.map((r) => <div key={r.i} className="chart-dot" style={{ left: `${left}%`, top: `${(r.y(r.v) / h) * 100}%`, background: r.color }} />)}
+          <div className="chart-tip" style={{ left: `${left}%`, transform: `translateX(${left > 70 ? 'calc(-100% - 12px)' : '12px'})` }}>
+            {label(hover) ? <div className="chart-tip-label">{label(hover)}</div> : null}
+            {[...at].reverse().map((r) => <div key={r.i} className="chart-tip-row"><i style={{ background: r.color }} /><span>{r.name}</span><b>{format(r.v)}</b></div>)}
+          </div>
+        </>
+      ) : null}
+    </div>
+  );
+}
+
+const chartNumber = (v: number) => (Math.abs(v) >= 10_000 ? new Intl.NumberFormat('en-GB', { notation: 'compact', maximumFractionDigits: 1 }).format(v).toUpperCase() : new Intl.NumberFormat('en-GB', { maximumFractionDigits: 1 }).format(v));
 
 export function ScreenState({
   loading, error, onRetry, empty, children,

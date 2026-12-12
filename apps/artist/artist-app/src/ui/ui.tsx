@@ -151,7 +151,7 @@ export function AiTag() {
   return <Text style={[type.overline, { color: colors.purpleText, letterSpacing: 0.4 }]}>AI</Text>;
 }
 
-export function LineChart({ you, compare, labels }: { you: number[]; compare?: (number | null)[]; labels: string[] }) {
+export function LineChart({ you, compare, labels, names = ['You', 'Your average'], format = chartNumber }: { you: number[]; compare?: (number | null)[]; labels: string[]; names?: [string, string?]; format?: (v: number) => string }) {
   const [width, setWidth] = useState(280);
   const h = 132;
   const values = [...you, ...(compare ?? []).filter((n): n is number => n != null)];
@@ -162,16 +162,62 @@ export function LineChart({ you, compare, labels }: { you: number[]; compare?: (
   const ticks = labels.length <= 3 ? labels.map((l, i) => ({ l, i })) : [0, Math.floor((labels.length - 1) / 2), labels.length - 1].map((i) => ({ l: labels[i], i }));
   return (
     <View onLayout={(e) => setWidth(e.nativeEvent.layout.width)}>
-      <Svg width={width} height={h}>
-        {compare ? <Path d={path(compare)} stroke={colors.chartCompare} strokeDasharray="4 4" strokeWidth={2} fill="none" /> : null}
-        <Path d={path(you)} stroke={colors.accent} strokeWidth={2} fill="none" />
-      </Svg>
+      <View style={{ height: h }}>
+        <Svg width={width} height={h}>
+          {compare ? <Path d={path(compare)} stroke={colors.chartCompare} strokeDasharray="4 4" strokeWidth={2} fill="none" /> : null}
+          <Path d={path(you)} stroke={colors.accent} strokeWidth={2} fill="none" />
+        </Svg>
+        <ChartTouch width={width} height={h} n={you.length} x={(i) => 6 + i * step} label={(i) => labels[i] ?? null} format={format}
+          rows={[...(compare ? [{ name: names[1] ?? 'Average', color: colors.chartCompare, values: compare, y }] : []), { name: names[0], color: colors.accent, values: you, y }]} />
+      </View>
       <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
         {ticks.map((t) => <Text key={`${t.i}-${t.l}`} style={type.micro}>{t.l}</Text>)}
       </View>
     </View>
   );
 }
+
+/** Touch readout for a line chart: press and drag to see a guide line, a dot per series and the exact values. */
+function ChartTouch({ width, height, n, x, rows, label, format }: {
+  width: number; height: number; n: number; x: (i: number) => number; label: (i: number) => string | null; format: (v: number) => string;
+  rows: { name: string; color: string; values: (number | null)[]; y: (v: number) => number }[];
+}) {
+  const [i, setI] = useState<number | null>(null);
+  const pick = (lx: number) => setI(Math.round(Math.min(1, Math.max(0, lx / Math.max(1, width))) * Math.max(1, n - 1)));
+  const at = i == null ? [] : rows.map((r, k) => ({ ...r, k, v: r.values[i] ?? null })).filter((r): r is typeof r & { v: number } => r.v != null);
+  const left = i == null ? 0 : x(i);
+  const tipW = 176;
+  return (
+    <View style={StyleSheet.absoluteFill} onStartShouldSetResponder={() => true} onResponderTerminationRequest={() => true}
+      onResponderGrant={(e) => pick(e.nativeEvent.locationX)} onResponderMove={(e) => pick(e.nativeEvent.locationX)}
+      onResponderRelease={() => setI(null)} onResponderTerminate={() => setI(null)}>
+      {i != null && at.length ? (
+        <>
+          <View pointerEvents="none" style={{ position: 'absolute', top: 0, bottom: 0, left, width: 1, backgroundColor: colors.borderStrong }} />
+          {at.map((r) => <View key={r.k} pointerEvents="none" style={{ position: 'absolute', left: left - 5, top: r.y(r.v) - 5, width: 10, height: 10, borderRadius: 5, backgroundColor: r.color, borderWidth: 2, borderColor: colors.surface }} />)}
+          <View pointerEvents="none" style={{ position: 'absolute', top: 0, left: left > width * 0.55 ? Math.max(0, left - tipW - 10) : Math.min(width - tipW, left + 10), width: tipW, padding: 8, borderRadius: 10, backgroundColor: colors.surface2, borderWidth: 1, borderColor: colors.borderStrong, gap: 3 }}>
+            {label(i) ? <Text style={[TIP_TEXT, { color: colors.muted, fontWeight: '600' }]}>{label(i)}</Text> : null}
+            {[...at].reverse().map((r) => (
+              <View key={r.k} style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+                <View style={{ width: 8, height: 8, borderRadius: 2, backgroundColor: r.color }} />
+                <Text style={[TIP_TEXT, { flex: 1, color: colors.muted }]} numberOfLines={1}>{r.name}</Text>
+                <Text style={[TIP_TEXT, { color: colors.text, fontWeight: '700' }]}>{format(r.v)}</Text>
+              </View>
+            ))}
+          </View>
+        </>
+      ) : null}
+    </View>
+  );
+}
+
+const chartNumber = (v: number) => {
+  const a = Math.abs(v);
+  const r = (x: number) => (Math.round(x * 10) / 10).toString();
+  return a >= 1e6 ? `${r(v / 1e6)}M` : a >= 1e4 ? `${r(v / 1e3)}K` : r(v);
+};
+
+const TIP_TEXT = { ...type.micro, fontSize: 12, lineHeight: 16 } as const;
 
 export function ScreenState({
   loading, error, onRetry, empty, children,

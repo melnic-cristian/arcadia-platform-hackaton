@@ -23,3 +23,8 @@
 - **Sync cursor**: when a poll has no more events, the cursor jumps to the head so callers skip events they cannot see.
 - **AI wait**: pages wait 6 s for the model, then show template text; the call still finishes (30 s limit) and is
   cached for the next request.
+- **Invite e-mail** (API §4 said no e-mail goes out): with `RESEND_API_KEY` set, "Mark as signed" and both Resend
+  buttons (Scout, Management) e-mail the invite link through Resend (`src/core/mail.ts`), after the transaction
+  commits; a failed send never fails the request. Sender is `MAIL_FROM` (default `onboarding@resend.dev`, which only
+  delivers to the Resend account's own address until a domain is verified). Without the key nothing changes: the link
+  and QR code on the Scout "Signed" page still work.

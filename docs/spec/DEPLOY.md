@@ -42,10 +42,10 @@ resource needs that human's OK. Never print variable values.
 |---|---|---|---|---|---|
 | `api` | root `apps/api`, watch `apps/api/**`, `packages/contracts/**` | `npm ci && npm run build` | `npm run start` (applies migrations, runs seeds, listens on `$PORT`) | yes (`api-…up.railway.app`; optional custom domain) | `/api/health` |
 | `face` | `services/face/Dockerfile` | Docker (models downloaded at build) | `uvicorn app:app --host 0.0.0.0 --port $PORT` | **no** (private networking only) | `/health` |
-| `web-fan` | root `apps/fan`, watch `apps/fan/src/**`, `apps/fan/web/**`, `packages/**` | `npm ci && npm run build:web` (Vite; env `VITE_API_URL`) | static server with SPA fallback on `web/dist` (e.g. `npx serve -s web/dist -l $PORT`) | yes | `/` |
+| `web-fan` | root `apps/fan/fan-web`, watch `apps/fan/fan-web/**`, `apps/fan/shared/**`, `packages/**` | `npm ci && npm run build` (Vite; env `VITE_API_URL`) | static server with SPA fallback on `dist` (e.g. `npx serve -s dist -l $PORT`) | yes | `/` |
 | `web-management` | `apps/management` | same | same | yes | `/` |
 | `web-scout` | `apps/scout` | same | same | yes | `/` |
-| `web-artist` | `apps/artist` | same | same | yes | `/` |
+| `web-artist` | `apps/artist/artist-web` | same | same | yes | `/` |
 
 1 replica each. The API runs migrations on boot, so only one replica. Health checks enabled with a 120 s timeout
 (the first seed takes ~1–2 minutes).

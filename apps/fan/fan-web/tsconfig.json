@@ -1,0 +1,17 @@
+{
+  "extends": "@react-native/typescript-config",
+  "compilerOptions": {
+    "paths": {
+      "@contracts/*": ["./../../../packages/contracts/src/*"],
+      "@client/*": ["./../../../packages/client/src/*"],
+      "@ui/*": ["./../../../packages/ui/src/*"],
+      "@shared/*": ["./../shared/*"],
+      "zod": ["./node_modules/zod"],
+      "react": ["./node_modules/@types/react"]
+    },
+    "types": ["react-native", "vite/client"],
+    "lib": ["ES2023", "DOM"]
+  },
+  "include": ["src/**/*.ts", "src/**/*.tsx", "vite.config.mts", "../shared/**/*.ts", "../../../packages/contracts/src", "../../../packages/client/src", "../../../packages/ui/src"],
+  "exclude": ["**/node_modules", "dist"]
+}

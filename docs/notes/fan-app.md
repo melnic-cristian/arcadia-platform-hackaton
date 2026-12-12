@@ -1,6 +1,6 @@
 # Fan app: design vs API
 
-Written by the session building `apps/fan`. Frames fetched once into `docs/design/fan/` (PNG per frame).
+Written by the session building `apps/fan`. Since 12 Dec it is two projects like the Artist app: `apps/fan/fan-app` (React Native, iOS and Android, phone layout only) and `apps/fan/fan-web` (Vite + react-native-web, phone and desktop layouts), each with its own `package.json` and `node_modules`. The phone screens exist in both; date formatting and the sync map live once in `apps/fan/shared` (`@shared/*`). Frames fetched once into `docs/design/fan/` (PNG per frame).
 The API is not changed from here; gaps are proposals.
 
 ## Supported as designed
@@ -45,7 +45,7 @@ and claim sheet, Artist profile (follow, upcoming, latest release), Loyalty, Pro
 
 ## Desktop web (Figma section 72:704, ≥ 1024 px)
 
-The web build has its own desktop screens (`apps/fan/src/desktop/`) for Home, Show, Checkout, Calendar, Tickets
+The web build has its own desktop screens (`apps/fan/fan-web/src/desktop/`) for Home, Show, Checkout, Calendar, Tickets
 (also `/tickets/:id`), Inbox (also `/offers/:id`, the claim panel opens in place), Artist, Moments, Profile and Log in /
 Sign up / onboarding (brand panel on the left). Other routes show the phone layout in a 720 px column beside the
 sidebar. Native apps keep the phone layout on every size. Below ~1300 px the right rail moves under the main column.

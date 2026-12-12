@@ -45,7 +45,7 @@ def s3():
     return boto3.client(
         "s3", endpoint_url=os.environ["S3_ENDPOINT"], region_name=os.environ.get("S3_REGION", "auto"),
         aws_access_key_id=os.environ["S3_ACCESS_KEY_ID"], aws_secret_access_key=os.environ["S3_SECRET_ACCESS_KEY"],
-        config=Config(s3={"addressing_style": "virtual"}, request_checksum_calculation="when_required", response_checksum_validation="when_required"),
+        config=Config(s3={"addressing_style": "virtual"}),
     )
 
 

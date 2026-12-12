@@ -1,0 +1,7 @@
+models/
+.venv/
+__pycache__/
+eval/refs/
+eval/event/
+eval/report.html
+eval/thumbs/

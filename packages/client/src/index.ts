@@ -6,4 +6,5 @@ export * from './endpoints/management';
 export * from './endpoints/fan';
 export * from './endpoints/scout';
 export * from './endpoints/artist';
+export * from './endpoints/footage';
 export * from './query-keys';

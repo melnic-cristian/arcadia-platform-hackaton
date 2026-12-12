@@ -6,6 +6,7 @@
 | 12 Dec 2026 11:30 | 3c41684 | Management module: migrations 010-014, seeds `management@1`, `management-analytics@2`, `management-news@2` | Seeds 8.4 s; smoke passed incl. 7 Management GETs |
 | 12 Dec 2026 11:36 | c0e5758 | Fan module: migration 030, no new seed | Smoke passed incl. /fan/home, /fan/events, /fan/inbox, /fan/tickets |
 | 12 Dec 2026 12:00 | 84787ba | Scout module: migrations 040 and 050, seed `scout@1` | Seed 0.3 s; smoke passed incl. 4 Scout GETs |
+| 12 Dec 2026 12:35 | 0c8c2cf | Artist module: migration 051, seed `artist@1` | Smoke passed incl. /artist/me, /artist/home, /artist/calendar |
 
 ## How to deploy the API
 

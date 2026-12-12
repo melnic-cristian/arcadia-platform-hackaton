@@ -71,4 +71,12 @@ export const qk = {
     news: (tone: string) => ['artist', 'news', tone] as const,
     newsItem: (id: string) => ['artist', 'newsItem', id] as const,
   },
+  footage: {
+    all: ['footage'] as const,
+    mine: ['footage', 'mine'] as const,
+    shows: ['footage', 'shows'] as const,
+    showMedia: (showId: string) => ['footage', 'showMedia', showId] as const,
+    artistShows: ['footage', 'artistShows'] as const,
+    artistShow: (showId: string) => ['footage', 'artistShow', showId] as const,
+  },
 };

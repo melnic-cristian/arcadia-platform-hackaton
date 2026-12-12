@@ -15,6 +15,7 @@ import { ErrorState, Skeleton } from '../ui/States';
 import { Text } from '../ui/Text';
 import { Tile } from '../ui/Tile';
 import { deskStyles as d, DesktopShell, Panel, PillStepper, TwoColumns, TypeOptions } from './Shell';
+import { artistPhoto, eventPhoto } from '@ui/photos';
 
 const MAX_PER_ORDER = 8;
 export const DEMO_NOTE = 'Demo checkout: no real payment is taken.';
@@ -42,7 +43,7 @@ export function EventDesktop() {
   return (
     <DesktopShell nav="Calendar" back={back} title={e.artist} subtitle={[`Live in ${e.city}`, e.title].filter(Boolean).join(' · ')}>
       <TwoColumns railWidth={380} rail={<TicketPanel e={e} />}>
-        <Tile label={initials(e.artist)} height={300} style={s.hero} />
+        <Tile label={initials(e.artist)} height={eventPhoto(e.id) ? undefined : 300} style={[s.hero, eventPhoto(e.id) ? s.poster : null]} image={eventPhoto(e.id)} />
         {e.offer ? (
           <Pressable accessibilityRole="link" onPress={() => nav.navigate('Offer', { id: e.offer!.id })} style={s.offer}>
             <Icon name="d-gift" />
@@ -63,7 +64,7 @@ export function EventDesktop() {
         <Text variant="body" tone="muted">{e.about}</Text>
         <Panel style={s.artist}>
           <Pressable accessibilityRole="link" accessibilityLabel={`Open ${e.artist}`} onPress={() => nav.navigate('Artist', { id: e.artistId })} style={s.artistLink}>
-            <Tile label={initials(e.artist)} round={48} />
+            <Tile label={initials(e.artist)} round={48} image={artistPhoto(e.artistId)} />
             <View style={s.flex}>
               <Text variant="bodyStrong">{e.artist}</Text>
               <Text variant="small" tone="muted">Arcadia Sound</Text>
@@ -149,6 +150,7 @@ function TicketPanel({ e }: { e: FanEventDetail }) {
 }
 
 const s = StyleSheet.create({
+  poster: { aspectRatio: 16 / 9, height: undefined },
   flex: { flex: 1 },
   hero: { borderRadius: radius.cardLarge },
   offer: { flexDirection: 'row', alignItems: 'center', gap: 14, padding: 16, borderRadius: 18, borderWidth: 1, borderColor: colors.accent, backgroundColor: colors.accentSoft },

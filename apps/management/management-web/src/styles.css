@@ -439,3 +439,5 @@ input.mini { width: 64px; background: var(--surface); border: 1px solid var(--bo
   .cols.halves { grid-template-columns: minmax(0, 1fr); }
   .tpl-layout .row { flex-wrap: wrap; }
 }
+
+.avatar-sm.photo { object-fit: cover; padding: 0; }

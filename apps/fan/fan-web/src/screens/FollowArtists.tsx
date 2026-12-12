@@ -15,6 +15,7 @@ import { ErrorState, Skeleton } from '../ui/States';
 import { Screen } from '../ui/Screen';
 import { Text } from '../ui/Text';
 import { Tile } from '../ui/Tile';
+import { artistPhoto } from '@ui/photos';
 
 /** Sign-up step 2 (and Profile → Following): the label's artists with a Fan app page. */
 export function FollowArtistsScreen() {
@@ -48,7 +49,7 @@ export function ArtistRow({ artist, onOpen }: { artist: FanArtist; onOpen?: () =
   });
   return (
     <Card onPress={onOpen} style={s.row} accessibilityLabel={artist.name}>
-      <Tile label={initials(artist.name)} round={48} />
+      <Tile label={initials(artist.name)} round={48} image={artistPhoto(artist.id)} />
       <View style={s.info}>
         <Text variant="bodyStrong" numberOfLines={1}>{artist.name}</Text>
         <Text variant="caption" tone="muted" numberOfLines={1}>{[artist.genre, artist.nextShow ? `Next: ${artist.nextShow.city}` : null].filter(Boolean).join(' · ')}</Text>

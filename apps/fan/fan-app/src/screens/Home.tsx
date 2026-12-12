@@ -19,6 +19,7 @@ import { EmptyState, ErrorState, Skeleton } from '../ui/States';
 import { Screen } from '../ui/Screen';
 import { Text } from '../ui/Text';
 import { Tile } from '../ui/Tile';
+import { eventPhoto } from '@ui/photos';
 
 export function HomeScreen() {
   const nav = useNavigation();
@@ -121,7 +122,7 @@ export function HomeScreen() {
 function EventCard({ event, onPress }: { event: FanEvent; onPress: () => void }) {
   return (
     <Pressable accessibilityRole="button" accessibilityLabel={`${event.artist}, ${event.weekday} ${event.day} ${event.month}`} onPress={onPress} style={s.eventCard}>
-      <Tile label={initials(event.artist)} height={104} />
+      <Tile label={initials(event.artist)} height={104} image={eventPhoto(event.id)} />
       <Text variant="bodyStrong" numberOfLines={1}>{event.artist}</Text>
       <Text variant="caption" tone="muted" numberOfLines={1}>{event.weekday} {event.day} {event.month} · {event.venue}</Text>
       {event.sellingFast ? <Chip label="Selling fast" state="accent" style={chipAlone} /> : null}

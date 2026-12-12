@@ -11,6 +11,7 @@ export default defineConfig({
   resolve: {
     alias: [
       { find: /^@contracts\/(.*)$/, replacement: path.join(repo, 'packages/contracts/src/$1') },
+      { find: /^@ui\/(.*)$/, replacement: path.join(repo, 'packages/ui/src/$1') },
       { find: /^@client$/, replacement: path.join(repo, 'packages/client/src/index.ts') },
       { find: /^@shared\/(.*)$/, replacement: path.join(here, '../shared/$1') },
       { find: /^zod$/, replacement: path.join(here, 'node_modules/zod') },

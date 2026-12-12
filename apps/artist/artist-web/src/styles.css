@@ -236,3 +236,5 @@ p { margin: 0; }
 @media (min-width: 768px) {
   .show-phone { display: none !important; }
 }
+
+.avatar-sm.photo { object-fit: cover; padding: 0; }

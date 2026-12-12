@@ -3,6 +3,7 @@ import { NavLink, useLocation, useNavigate } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { qk } from '@client';
 import { useApi, useAuth, useMe } from '../lib/api';
+import { artistPhoto } from '@ui/photos';
 import { Icon, type IconName } from './icons';
 import { Brand } from './ui';
 
@@ -37,7 +38,7 @@ export function Shell({ children, tabs = true }: { children: ReactNode; tabs?: b
         ))}
         <div className="spacer" />
         <div className="user-row">
-          <span className="avatar-sm">{me.data?.initials ?? ''}</span>
+          {typeof artistPhoto(me.data?.artistId) === 'string' ? <img className="avatar-sm photo" src={artistPhoto(me.data?.artistId) as string} alt="" /> : <span className="avatar-sm">{me.data?.initials ?? ''}</span>}
           <div className="t">
             <span className="caption text">{me.data?.name ?? 'Artist'}</span>
             {me.data?.manager ? <span className="micro">Manager: {me.data.manager}</span> : null}

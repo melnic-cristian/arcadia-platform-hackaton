@@ -14,6 +14,7 @@ import { EmptyState, ErrorState, Skeleton } from '../ui/States';
 import { Text } from '../ui/Text';
 import { Tile } from '../ui/Tile';
 import { deskStyles as d, DesktopShell, Panel, PillStepper, TypeOptions, useDeskWidth } from './Shell';
+import { eventPhoto } from '@ui/photos';
 
 const ICON: Record<InboxItem['kind'], IconName> = { offer: 'd-gift-20', push: 'd-send-20', footage: 'd-camera-20', show: 'd-calendar-20', news: 'd-star-20' };
 const KIND: Record<string, string> = { early_access: 'Early access', perk: 'Offer for you', discount: 'Offer for you', bundle: 'Offer for you' };
@@ -129,7 +130,7 @@ function OfferPanel({ id }: { id: string }) {
           <Text variant="h3" tone="accent">{o.event.day}</Text>
           <Text variant="micro" tone="muted">{o.event.month.toUpperCase()}</Text>
         </View>
-        <Tile label={initials(o.event.artist)} style={d.photo} />
+        <Tile label={initials(o.event.artist)} style={d.photo} image={eventPhoto(o.event.id)} />
         <View style={s.flex}>
           <Text variant="bodyStrong">{[o.event.artist, o.event.title].filter(Boolean).join(' · ')}</Text>
           <Text variant="small" tone="muted">{o.event.venue}, {o.event.city} · doors {o.event.doors}</Text>

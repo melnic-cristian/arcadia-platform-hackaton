@@ -16,6 +16,7 @@ import { Text } from '../ui/Text';
 import { Tile } from '../ui/Tile';
 import { length } from './Moments';
 import { deskStyles as d, DesktopShell, Panel, TwoColumns } from './Shell';
+import { artistCover, artistPhoto, releaseCover } from '@ui/photos';
 
 type Tab = 'shows' | 'moments' | 'about';
 const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
@@ -99,7 +100,7 @@ export function ArtistDesktop() {
       <Text variant="body" tone="muted">{a.bio ?? `${a.name} is an Arcadia Sound artist.`}</Text>
       {a.latestRelease ? (
         <Panel style={s.release}>
-          <Tile label="Cover" style={s.cover} />
+          <Tile label="Cover" style={s.cover} image={releaseCover(a.id)} />
           <View style={s.flex}>
             <Text variant="bodyStrong">{a.latestRelease.title}</Text>
             <Text variant="caption" tone="muted">{cap(a.latestRelease.kind)} · {dateMedium(a.latestRelease.releasedOn)}</Text>
@@ -112,9 +113,9 @@ export function ArtistDesktop() {
 
   return (
     <DesktopShell nav="Calendar" back={back} title="Artists" subtitle={a.name}>
-      <Tile label={initials(a.name)} height={170} style={s.cover170} />
+      <Tile label={initials(a.name)} height={artistCover(a.id) ? undefined : 170} style={[s.cover170, artistCover(a.id) ? s.wide : null]} image={artistCover(a.id)} />
       <View style={s.head}>
-        <Tile label={initials(a.name)} round={72} />
+        <Tile label={initials(a.name)} round={72} image={artistPhoto(a.id)} />
         <View style={s.flex}>
           <Text variant="h1">{a.name}</Text>
           <Text variant="small" tone="muted">{[a.genre, 'Arcadia Sound', a.followers ? plural(a.followers, 'follower') : null].filter(Boolean).join(' · ')}</Text>
@@ -147,7 +148,7 @@ export function ArtistDesktop() {
               {others.map((o) => (
                 <View key={o.id} style={s.other}>
                   <Pressable accessibilityRole="link" onPress={() => nav.navigate('Artist', { id: o.id })} style={s.otherLink}>
-                    <Tile label={initials(o.name)} round={36} />
+                    <Tile label={initials(o.name)} round={36} image={artistPhoto(o.id)} />
                     <View style={s.flex}>
                       <Text variant="smallStrong">{o.name}</Text>
                       <Text variant="caption" tone="muted">{[o.genre, o.nextShow?.city].filter(Boolean).join(' · ')}</Text>
@@ -169,6 +170,7 @@ export function ArtistDesktop() {
 }
 
 const s = StyleSheet.create({
+  wide: { aspectRatio: 2, height: undefined, maxHeight: 360 },
   flex: { flex: 1, gap: 2 },
   hover: { borderColor: colors.borderStrong },
   cover170: { borderRadius: radius.cardLarge },

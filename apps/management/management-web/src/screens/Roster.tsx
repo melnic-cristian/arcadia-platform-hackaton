@@ -13,6 +13,7 @@ import { TopActions } from '../ui/TopBar';
 import { AiLine, Button, PageHead, ProgressBar, ScreenState } from '../ui/ui';
 import { Icon } from '../ui/icons';
 import { AddEventModal } from './AddEvent';
+import { Avatar } from '../ui/Avatar';
 
 type Row = RosterView['rows'][number];
 type SortKey = 'name' | 'monthlyListeners' | 'growthPct' | 'upcomingShows' | 'avgSellThrough' | 'ticketRevenueLei' | 'followers' | 'newsTonePct' | 'lastRelease';
@@ -89,7 +90,7 @@ function RosterRow({ r, onOpen }: { r: Row; onOpen?: () => void }) {
   const sellTone = r.avgSellThrough == null ? 'accent' : r.avgSellThrough < 50 ? 'danger' : r.avgSellThrough < 70 ? 'warning' : 'accent';
   return (
     <tr className={`${pending ? 'highlight-row clickable' : ''}`} onClick={onOpen}>
-      <td><div className="cell-artist"><span className="avatar-sm">{initials(r.name)}</span><div className="stack-xs"><span>{r.name}</span>{pending ? <span className="micro accent">New signing</span> : <span className="micro">{r.genre}</span>}</div></div></td>
+      <td><div className="cell-artist"><Avatar id={r.id} name={r.name} /><div className="stack-xs"><span>{r.name}</span>{pending ? <span className="micro accent">New signing</span> : <span className="micro">{r.genre}</span>}</div></div></td>
       <td className="num">{r.monthlyListeners != null ? f.compact(r.monthlyListeners) : <span className="caption">{pending ? 'Waiting for data' : '—'}</span>}</td>
       <td className={`num ${r.growthPct == null ? '' : r.growthPct >= 0 ? 'good' : 'danger'}`}>{r.growthPct != null ? f.signedPercent(r.growthPct) : '—'}</td>
       <td className="num">{r.upcomingShows || (pending ? <span className="caption">None yet</span> : 0)}</td>

@@ -15,6 +15,7 @@ import { ErrorState, Skeleton } from '../ui/States';
 import { Text } from '../ui/Text';
 import { Tile } from '../ui/Tile';
 import { deskStyles as d, DesktopShell, Panel, TwoColumns } from './Shell';
+import { eventPhoto } from '@ui/photos';
 
 /**
  * Checkout · desktop (78:1256). Contact details come from the account (read-only: the order is tied to it);
@@ -44,7 +45,7 @@ export function CheckoutDesktop() {
         <Panel style={s.summary}>
           {e ? (
             <View style={s.show}>
-              <Tile label={initials(e.artist)} style={s.photo} />
+              <Tile label={initials(e.artist)} style={s.photo} image={eventPhoto(e.id)} />
               <View style={s.flex}>
                 <Text variant="bodyStrong">{e.artist}</Text>
                 <Text variant="small" tone="muted">{dayShort(e.startsAt)} · doors {e.doors}</Text>

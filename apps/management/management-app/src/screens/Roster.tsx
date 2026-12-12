@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { Linking, View } from 'react-native';
+import { Image, Linking, View } from 'react-native';
+import { artistPhoto, imageSource } from '@ui/photos';
 import { useNavigation } from '@react-navigation/native';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { qk } from '@client';
@@ -50,7 +51,7 @@ function ArtistCard({ r }: { r: R }) {
   return (
     <Card selected={pending} style={pending ? { backgroundColor: colors.accentSoft } : undefined}>
       <Row gap={10}>
-        <View style={{ width: 34, height: 34, borderRadius: 17, backgroundColor: colors.purpleSurface, alignItems: 'center', justifyContent: 'center' }}><T v="micro" color={colors.purpleText}>{initials(r.name)}</T></View>
+        <View style={{ width: 34, height: 34, borderRadius: 17, backgroundColor: colors.purpleSurface, alignItems: 'center', justifyContent: 'center', overflow: 'hidden' }}>{artistPhoto(r.id) != null ? <Image source={imageSource(artistPhoto(r.id)!)} style={{ width: 34, height: 34 }} /> : <T v="micro" color={colors.purpleText}>{initials(r.name)}</T>}</View>
         <View style={{ flex: 1 }}><T v="bodyStrong">{r.name}</T><T v="micro" color={pending ? colors.accent : colors.muted}>{pending ? `New signing · ${r.onboarding!.done} of ${r.onboarding!.total} steps` : r.genre ?? ''}</T></View>
       </Row>
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>

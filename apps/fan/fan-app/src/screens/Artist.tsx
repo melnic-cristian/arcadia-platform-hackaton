@@ -3,6 +3,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import React from 'react';
 import { StyleSheet, View } from 'react-native';
 import { qk } from '@client/query-keys';
+import { artistCover, artistPhoto, releaseCover } from '@ui/photos';
 import { radius } from '@ui/tokens';
 import { api } from '../lib/api';
 import { dateMedium, initials, plural } from '@shared/format';
@@ -36,8 +37,9 @@ export function ArtistScreen() {
   return (
     <Screen nav="Calendar" gap={18}>
       <AppBar title="Artist" />
-      <Tile label={initials(a.name)} height={200} style={s.hero} />
+      <Tile label={initials(a.name)} height={artistCover(a.id) ? undefined : 200} style={[s.hero, artistCover(a.id) ? s.wide : null]} image={artistCover(a.id)} />
       <View style={s.name}>
+        {artistPhoto(a.id) != null ? <Tile label={initials(a.name)} round={56} image={artistPhoto(a.id)} /> : null}
         <View style={s.flex}>
           <Text variant="display">{a.name}</Text>
           <Text variant="small" tone="muted">{[a.genre, 'Arcadia Sound', a.followers ? plural(a.followers, 'follower') : null].filter(Boolean).join(' · ')}</Text>
@@ -53,7 +55,7 @@ export function ArtistScreen() {
         <>
           <Text variant="h3">Latest release</Text>
           <Card style={s.release}>
-            <Tile label="Cover" round={undefined} style={s.cover} />
+            <Tile label="Cover" style={s.cover} image={releaseCover(a.id)} />
             <View style={s.flex}>
               <Text variant="bodyStrong">{a.latestRelease.title}</Text>
               <Text variant="caption" tone="muted">{cap(a.latestRelease.kind)} · {dateMedium(a.latestRelease.releasedOn)}</Text>
@@ -69,6 +71,7 @@ export function ArtistScreen() {
 const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 
 const s = StyleSheet.create({
+  wide: { aspectRatio: 2, height: undefined, maxHeight: 360 },
   flex: { flex: 1 },
   hero: { borderRadius: radius.cardLarge },
   name: { flexDirection: 'row', alignItems: 'center', gap: 12 },

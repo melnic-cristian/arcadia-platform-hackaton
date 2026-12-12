@@ -16,6 +16,7 @@ import { ErrorState, Skeleton } from '../ui/States';
 import { Screen } from '../ui/Screen';
 import { Text } from '../ui/Text';
 import { Tile } from '../ui/Tile';
+import { artistPhoto, eventPhoto } from '@ui/photos';
 
 export function EventScreen() {
   const nav = useNavigation();
@@ -48,7 +49,7 @@ export function EventScreen() {
       <Button label={e.following ? `Following ${e.artist}` : `Follow ${e.artist}`} kind="secondary" onPress={() => follow.mutate()} loading={follow.isPending} />
     </>}>
       <AppBar title={e.artist} subtitle={`Live in ${e.city}`} />
-      <Tile label={initials(e.artist)} height={200} style={s.hero} />
+      <Tile label={initials(e.artist)} height={eventPhoto(e.id) ? undefined : 200} style={[s.hero, eventPhoto(e.id) ? s.poster : null]} image={eventPhoto(e.id)} />
       {e.offer ? (
         <Card tone="purple" onPress={() => nav.navigate('Offer', { id: e.offer!.id })} style={s.offer} accessibilityLabel={`Offer: ${e.offer.title}`}>
           <Chip label={`Offer for you · ${endsIn(e.offer.endsAt)}`} state="accent" style={chipAlone} />
@@ -61,7 +62,7 @@ export function EventScreen() {
       <Text variant="h3">About the show</Text>
       <Text variant="body" tone="muted">{e.about}</Text>
       <Card onPress={() => nav.navigate('Artist', { id: e.artistId })} style={s.artist} accessibilityLabel={`Open ${e.artist}`}>
-        <Tile label={initials(e.artist)} round={40} />
+        <Tile label={initials(e.artist)} round={40} image={artistPhoto(e.artistId)} />
         <Text variant="bodyStrong" style={s.flex}>{e.artist}</Text>
         <Icon name="chevron-muted" />
       </Card>
@@ -70,6 +71,7 @@ export function EventScreen() {
 }
 
 const s = StyleSheet.create({
+  poster: { aspectRatio: 16 / 9, height: undefined },
   flex: { flex: 1 },
   hero: { borderRadius: radius.cardLarge },
   info: { flexDirection: 'row', alignItems: 'center', gap: 12 },

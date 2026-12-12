@@ -15,6 +15,7 @@ import { EmptyState, ErrorState, Skeleton } from '../ui/States';
 import { Text } from '../ui/Text';
 import { Tile } from '../ui/Tile';
 import { deskStyles as d, DesktopShell, Panel, TwoColumns } from './Shell';
+import { artistPhoto, eventPhoto } from '@ui/photos';
 
 const statusFor = (e: FanEvent): { label: string; state: 'accent' | 'default' } | null =>
   e.owned ? { label: plural(e.owned, 'ticket'), state: 'default' } : e.soldOut ? { label: 'Sold out', state: 'default' } : e.offer ? { label: e.offer.title, state: 'accent' }
@@ -68,7 +69,7 @@ export function CalendarDesktop() {
             <Text variant="h3">Artists you follow</Text>
             {artists.isPending ? <Skeleton rows={3} height={36} /> : !followed.length ? <Text variant="small" tone="muted">You do not follow anyone yet.</Text> : followed.map((a) => (
               <Pressable key={a.id} accessibilityRole="link" onPress={() => nav.navigate('Artist', { id: a.id })} style={s.artist}>
-                <Tile label={initials(a.name)} round={36} />
+                <Tile label={initials(a.name)} round={36} image={artistPhoto(a.id)} />
                 <View style={s.flex}>
                   <Text variant="smallStrong">{a.name}</Text>
                   <Text variant="caption" tone="muted">{a.nextShow ? `Next: ${dayShort(a.nextShow.startsAt)} · ${a.nextShow.city}` : 'No show announced'}</Text>
@@ -93,7 +94,7 @@ export function CalendarDesktop() {
                     <Text variant="h3" tone="accent">{e.day}</Text>
                     <Text variant="micro" tone="muted">{e.month.toUpperCase()}</Text>
                   </View>
-                  <Tile label={initials(e.artist)} style={d.photo} />
+                  <Tile label={initials(e.artist)} style={d.photo} image={eventPhoto(e.id)} />
                   <View style={s.flex}>
                     <Text variant="bodyStrong" numberOfLines={1}>{e.title ? `${e.artist} · ${e.title}` : e.artist}</Text>
                     <Text variant="small" tone="muted" numberOfLines={1}>{e.venue}, {e.city} · {e.doors}</Text>

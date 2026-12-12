@@ -5,6 +5,7 @@ import { colors } from '@ui/tokens';
 import { useLayout } from '../lib/layout';
 import { AuthSplit } from '../desktop/AuthSplit';
 import { DesktopShell } from '../desktop/Shell';
+import { SoundBackground } from './SoundBackground';
 import type { NavKey } from './Nav';
 
 /**
@@ -33,7 +34,7 @@ export function Screen({ children, footer, nav, gap = 20, onRefresh, refreshing 
     </ScrollView>
   );
   if (isDesktop && split) return <AuthSplit>{children}{footer ? <View style={[s.footer, { gap: 12 }]}>{footer}</View> : null}</AuthSplit>;
-  if (!isDesktop || auth) return <View style={s.root}>{isDesktop ? <View style={s.authWrap}>{body}</View> : body}</View>;
+  if (!isDesktop || auth) return <View style={s.root}>{split ? <SoundBackground /> : null}{isDesktop ? <View style={s.authWrap}>{body}</View> : body}</View>;
   // Desktop screens without a desktop frame of their own: the shell, with the phone layout in a 720 px column.
   return (
     <DesktopShell nav={nav} column>

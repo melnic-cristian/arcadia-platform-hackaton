@@ -15,6 +15,7 @@ import { EmptyState, ErrorState, Skeleton } from '../ui/States';
 import { Text } from '../ui/Text';
 import { Tile } from '../ui/Tile';
 import { deskStyles as d, DesktopShell, Panel, TwoColumns } from './Shell';
+import { eventPhoto } from '@ui/photos';
 
 const NEXT_AT: Record<string, number> = { Silver: 200, Gold: 500 };
 
@@ -87,7 +88,7 @@ export function HomeDesktop() {
         <Text variant="smallStrong" tone="muted">Your next show</Text>
         {next ? (
           <View style={s.next}>
-            <Tile label={initials(next.artist)} style={s.nextPhoto} />
+            <Tile label={initials(next.artist)} style={s.nextPhoto} image={eventPhoto(next.id)} />
             <View style={[s.flex, s.gap16]}>
               <View style={s.titleRow}>
                 <View style={d.dateBox}>
@@ -153,7 +154,7 @@ function EventCard({ e, onPress }: { e: FanEvent; onPress: () => void }) {
   return (
     <Pressable accessibilityRole="link" accessibilityLabel={`${e.artist}, ${e.weekday} ${e.day} ${e.month}`} onPress={onPress}
       style={({ hovered }: { pressed: boolean; hovered?: boolean }) => [s.card, hovered && s.cardHover]}>
-      <Tile label={initials(e.artist)} height={140} style={s.cardPhoto} />
+      <Tile label={initials(e.artist)} height={140} style={s.cardPhoto} image={eventPhoto(e.id)} />
       <View style={d.between}>
         <Text variant="bodyStrong" numberOfLines={1} style={s.flexShrink}>{e.artist}</Text>
         {chip ? <Chip label={chip.label} state={chip.state} /> : null}

@@ -5,6 +5,7 @@ import { Animated, Easing, Platform, Pressable, StyleSheet, View } from 'react-n
 import { qk } from '@client/query-keys';
 import { colors } from '@ui/tokens';
 import { api } from '../lib/api';
+import { useLayout } from '../lib/layout';
 import { dayShort, plural } from '../lib/format';
 import { decodeLines, encodeLines, RootParams } from '../navigation/types';
 import type { IconName } from '../assets/icons';
@@ -251,6 +252,7 @@ const PAID_WITH: Record<string, string> = { apple: 'Apple Pay', google: 'Google 
 /** Payment confirmed (30:778). */
 export function ConfirmedScreen() {
   const nav = useNavigation();
+  const { isDesktop } = useLayout();
   const p = useRoute<RouteProp<RootParams, 'Confirmed'>>().params;
   return (
     <Screen nav="Tickets" footer={<>
@@ -260,7 +262,7 @@ export function ConfirmedScreen() {
       <View style={s.center}>
         <View style={s.success}><Icon name="check-40" /></View>
         <Text variant="display" align="center">Payment confirmed</Text>
-        <Text variant="small" tone="muted" align="center">Order #{p.orderId.slice(0, 8).toUpperCase()}{p.pay ? ` · paid with ${PAID_WITH[p.pay] ?? p.pay}` : ''}</Text>
+        <Text variant="small" tone="muted" align="center">Order #{p.orderId.slice(0, 8).toUpperCase()}{p.pay ? ` · paid with ${isDesktop && p.pay === 'saved' ? 'demo wallet' : PAID_WITH[p.pay] ?? p.pay}` : ''}</Text>
         <Card style={s.recap}>
           <View style={s.info}><Icon name="ticket-accent" /><Text variant="body" style={s.flex}>{plural(Number(p.tickets), 'ticket')} added to your wallet</Text></View>
           <View style={s.info}><Icon name="mail" /><Text variant="body" tone="muted" style={s.flex}>Your tickets are in the app. {DEMO_NOTE}</Text></View>

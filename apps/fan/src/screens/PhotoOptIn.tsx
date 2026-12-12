@@ -60,7 +60,7 @@ export function PhotoOptInScreen() {
 
   const enrolled = message?.ok;
   return (
-    <Screen auth={onboarding} nav={onboarding ? undefined : 'Profile'} footer={<>
+    <Screen auth={onboarding} split={onboarding} nav={onboarding ? undefined : 'Profile'} footer={<>
       {enrolled ? <Button label={onboarding ? 'Go to the app' : 'Done'} onPress={done} /> : <Button label={photo ? 'Try another photo' : 'Take a selfie'} onPress={take} loading={busy} />}
       {!enrolled ? <Button label={onboarding ? 'Skip for now' : 'Cancel'} kind="ghost" onPress={done} /> : null}
     </>}>

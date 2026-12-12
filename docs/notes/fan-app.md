@@ -42,3 +42,28 @@ and claim sheet, Artist profile (follow, upcoming, latest release), Loyalty, Pro
   -downloadPlatform iOS` failed with "missingAssetUrl", then stalled). Install it from Xcode → Settings → Components.
 - Not tested: the selfie upload end to end (needs the face threshold), the native camera, push notifications (the
   app has an inbox; there are no OS push notifications in this build).
+
+## Desktop web (Figma section 72:704, ≥ 1024 px)
+
+The web build has its own desktop screens (`apps/fan/src/desktop/`) for Home, Show, Checkout, Calendar, Tickets
+(also `/tickets/:id`), Inbox (also `/offers/:id`, the claim panel opens in place), Artist, Moments, Profile and Log in /
+Sign up / onboarding (brand panel on the left). Other routes show the phone layout in a 720 px column beside the
+sidebar. Native apps keep the phone layout on every size. Below ~1300 px the right rail moves under the main column.
+
+Decided with the team: tiers stay Fan 0 / Silver 200 / Gold 500 (the design shows Platinum 1000 and Silver 250);
+points history added to `GET /fan/loyalty` (`tiers`, `history`, with a "Starting points" line for the sign-up bonus);
+"Continue as demo fan" is not built (no password in the web bundle).
+
+| Desktop design | Not in the API | What the web app does |
+| --- | --- | --- |
+| Checkout: phone field, "held for 9:41" timer, card form | No phone, no seat holds, no card payments | Name and e-mail read-only from the account; "Demo wallet" (`payMethod: saved`); Card shown disabled |
+| Checkout: "Send me offers" checkbox | — | Saves `pushOptIn` when paying |
+| Show: "3 friends are going" | No friends graph | Not shown; shows "You have n tickets" instead |
+| Show panel: one ticket type + count | API takes several types per order | Desktop picks one type (as designed); phone can mix types |
+| Calendar: City alerts / Edit alerts / Notify me | No alert subscriptions | "Your city" card; presale shows "Get tickets" |
+| Tickets: friend transfer banner, Transfer, Resell, Phone wallet | Not in the API | Not shown; "Show details" link instead |
+| Artist: genre tags, "signed since", "Get show alerts", "Fans also follow", "24 shows in 2026" | Not in the API | Genre + followers; stats counted from upcoming shows and cities; "More Arcadia Sound artists" with Follow |
+| Moments: song name, time of day | Footage has no song or time | Caption is the show and date; inline `<video>` player, Download, Share (copies link), Not me |
+| Profile: "Fan since", City alerts, Language, Payment methods, Download data, E-mail & password | Not in the API | Not shown; Your city, Push toggle, Following, Face matching, e-mail (read-only), Edit first name |
+| Log in: Forgot password | No reset flow | Not shown |
+| Search bar | No search endpoint | Searches the shows and artists already loaded |

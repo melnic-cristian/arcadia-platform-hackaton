@@ -24,7 +24,37 @@ import { SignUpScreen } from '../screens/SignUp';
 import { TicketScreen, TicketsScreen } from '../screens/Tickets';
 import { WelcomeScreen } from '../screens/Welcome';
 import { TabBar } from '../ui/Nav';
+import { ArtistDesktop } from '../desktop/Artist';
+import { CalendarDesktop } from '../desktop/Calendar';
+import { CheckoutDesktop } from '../desktop/Checkout';
+import { EventDesktop } from '../desktop/Event';
+import { HomeDesktop } from '../desktop/Home';
+import { InboxDesktop } from '../desktop/Inbox';
+import { MomentsDesktop } from '../desktop/Moments';
+import { ProfileDesktop } from '../desktop/Profile';
+import { TicketsDesktop } from '../desktop/Tickets';
 import type { RootParams, TabParams } from './types';
+
+/** The phone screen, or its desktop frame (web ≥ 1024 px). Both read the same route params. */
+function responsive(Phone: React.ComponentType, Desktop: React.ComponentType): React.ComponentType {
+  const C = () => {
+    const { isDesktop } = useLayout();
+    return isDesktop ? <Desktop /> : <Phone />;
+  };
+  C.displayName = `Responsive(${Phone.displayName ?? Phone.name})`;
+  return C;
+}
+const Home = responsive(HomeScreen, HomeDesktop);
+const Calendar = responsive(CalendarScreen, CalendarDesktop);
+const Tickets = responsive(TicketsScreen, TicketsDesktop);
+const Moments = responsive(MomentsScreen, MomentsDesktop);
+const Profile = responsive(ProfileScreen, ProfileDesktop);
+const Event = responsive(EventScreen, EventDesktop);
+const Checkout = responsive(CheckoutScreen, CheckoutDesktop);
+const Ticket = responsive(TicketScreen, TicketsDesktop);
+const Inbox = responsive(InboxScreen, InboxDesktop);
+const Offer = responsive(OfferScreen, InboxDesktop);
+const Artist = responsive(ArtistScreen, ArtistDesktop);
 
 const Stack = createNativeStackNavigator<RootParams>();
 const Tab = createBottomTabNavigator<TabParams>();
@@ -37,11 +67,11 @@ function Tabs() {
       // Desktop web shows the left nav inside each screen instead of the bottom bar.
       tabBar={(p) => (isDesktop ? null : <TabBar active={p.state.routeNames[p.state.index] as keyof TabParams} onSelect={(k) => p.navigation.navigate(k)} />)}
     >
-      <Tab.Screen name="Home" component={HomeScreen} options={{ title: 'Home' }} />
-      <Tab.Screen name="Calendar" component={CalendarScreen} options={{ title: 'Calendar' }} />
-      <Tab.Screen name="Tickets" component={TicketsScreen} options={{ title: 'Tickets' }} />
-      <Tab.Screen name="Moments" component={MomentsScreen} options={{ title: 'Moments' }} />
-      <Tab.Screen name="Profile" component={ProfileScreen} options={{ title: 'Profile' }} />
+      <Tab.Screen name="Home" component={Home} options={{ title: 'Home' }} />
+      <Tab.Screen name="Calendar" component={Calendar} options={{ title: 'Calendar' }} />
+      <Tab.Screen name="Tickets" component={Tickets} options={{ title: 'Tickets' }} />
+      <Tab.Screen name="Moments" component={Moments} options={{ title: 'Moments' }} />
+      <Tab.Screen name="Profile" component={Profile} options={{ title: 'Profile' }} />
     </Tab.Navigator>
   );
 }
@@ -78,16 +108,16 @@ export function RootNavigator() {
           <>
             {onboarding ? <Stack.Screen name="FollowArtists" component={FollowArtistsScreen} options={{ title: 'Follow artists' }} /> : null}
             <Stack.Screen name="Tabs" component={Tabs} />
-            <Stack.Screen name="Event" component={EventScreen} options={{ title: 'Show' }} />
+            <Stack.Screen name="Event" component={Event} options={{ title: 'Show' }} />
             <Stack.Screen name="ChooseTickets" component={ChooseTicketsScreen} options={{ title: 'Choose tickets' }} />
             <Stack.Screen name="AddOns" component={AddOnsScreen} options={{ title: 'Extras' }} />
-            <Stack.Screen name="Checkout" component={CheckoutScreen} options={{ title: 'Checkout' }} />
+            <Stack.Screen name="Checkout" component={Checkout} options={{ title: 'Checkout' }} />
             <Stack.Screen name="Processing" component={ProcessingScreen} options={{ title: 'Confirming payment', gestureEnabled: false, animation: 'fade' }} />
             <Stack.Screen name="Confirmed" component={ConfirmedScreen} options={{ title: 'Payment confirmed', gestureEnabled: false, animation: 'fade' }} />
-            <Stack.Screen name="Ticket" component={TicketScreen} options={{ title: 'Ticket' }} />
-            <Stack.Screen name="Inbox" component={InboxScreen} options={{ title: 'Notifications' }} />
-            <Stack.Screen name="Offer" component={OfferScreen} options={{ title: 'Offer' }} />
-            <Stack.Screen name="Artist" component={ArtistScreen} options={{ title: 'Artist' }} />
+            <Stack.Screen name="Ticket" component={Ticket} options={{ title: 'Ticket' }} />
+            <Stack.Screen name="Inbox" component={Inbox} options={{ title: 'Notifications' }} />
+            <Stack.Screen name="Offer" component={Offer} options={{ title: 'Offer' }} />
+            <Stack.Screen name="Artist" component={Artist} options={{ title: 'Artist' }} />
             <Stack.Screen name="Following" component={FollowArtistsScreen} options={{ title: 'Following' }} />
             <Stack.Screen name="Loyalty" component={LoyaltyScreen} options={{ title: 'Loyalty' }} />
             <Stack.Screen name="Privacy" component={PrivacyScreen} options={{ title: 'Privacy & face data' }} />

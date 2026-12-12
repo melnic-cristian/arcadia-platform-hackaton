@@ -2,6 +2,7 @@ import { useNavigation } from '@react-navigation/native';
 import React, { useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { colors } from '@ui/tokens';
+import { useLayout } from '../lib/layout';
 import { useSession } from '../lib/session';
 import { AppBar } from '../ui/AppBar';
 import { Button } from '../ui/Button';
@@ -16,6 +17,7 @@ export function LoginScreen() {
   const [password, setPassword] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const { isDesktop } = useLayout();
 
   const submit = async () => {
     if (!email.trim() || !password) return setError('Enter your e-mail and password.');
@@ -31,13 +33,15 @@ export function LoginScreen() {
   };
 
   return (
-    <Screen auth footer={
+    <Screen auth split footer={
       <Pressable accessibilityRole="link" onPress={() => nav.navigate('SignUp')}>
         <Text variant="smallStrong" tone="muted" align="center">New here? Create an account</Text>
       </Pressable>
     }>
-      <AppBar title="Welcome back" />
-      <Input label="Email" value={email} onChangeText={setEmail} autoCapitalize="none" autoComplete="email" keyboardType="email-address" textContentType="emailAddress" returnKeyType="next" />
+      {isDesktop ? (
+        <View style={s.titles}><Text variant="h1">Log in</Text><Text variant="small" tone="muted">Welcome back. Your tickets are waiting.</Text></View>
+      ) : <AppBar title="Welcome back" />}
+      <Input label="Email" placeholder="you@example.com" value={email} onChangeText={setEmail} autoCapitalize="none" autoComplete="email" keyboardType="email-address" textContentType="emailAddress" returnKeyType="next" />
       <Input label="Password" value={password} onChangeText={setPassword} secureTextEntry autoComplete="password" textContentType="password" returnKeyType="go" onSubmitEditing={submit} error={error} />
       <Button label="Log in" onPress={submit} loading={busy} />
       <View style={s.divider}><View style={s.line} /><Text variant="caption" tone="subtle">Demo accounts</Text><View style={s.line} /></View>
@@ -47,6 +51,7 @@ export function LoginScreen() {
 }
 
 const s = StyleSheet.create({
+  titles: { gap: 6, marginBottom: 6 },
   divider: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   line: { flex: 1, height: 1, backgroundColor: colors.borderDefault },
 });

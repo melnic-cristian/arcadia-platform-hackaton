@@ -23,7 +23,7 @@ export function FollowArtistsScreen() {
   const artists = useQuery({ queryKey: qk.fan.artists, queryFn: api.fan.artists });
   const following = artists.data?.filter((a) => a.following).length ?? 0;
   return (
-    <Screen auth={onboarding} nav={onboarding ? undefined : 'Profile'} footer={onboarding ? <>
+    <Screen auth={onboarding} split={onboarding} nav={onboarding ? undefined : 'Profile'} footer={onboarding ? <>
       <Button label={following ? 'Continue' : 'Skip for now'} kind={following ? 'primary' : 'ghost'} onPress={() => nav.navigate('PhotoOptIn', { onboarding: true })} />
     </> : undefined}>
       <AppBar noBack={onboarding} title={onboarding ? 'Follow artists' : 'Following'} subtitle={onboarding ? 'Step 2 of 3 · optional' : plural(following, 'artist')} />

@@ -38,7 +38,7 @@ export function SignUpScreen() {
   };
 
   return (
-    <Screen auth footer={<Button label="Continue" onPress={submit} loading={busy} />}>
+    <Screen auth split footer={<Button label="Continue" onPress={submit} loading={busy} />}>
       <AppBar title="Create account" subtitle="Step 1 of 3" onBack={() => nav.goBack()} />
       <Input label="Full name" value={name} onChangeText={setName} autoComplete="name" textContentType="name" />
       <Input label="Email" value={email} onChangeText={setEmail} autoCapitalize="none" keyboardType="email-address" autoComplete="email" textContentType="emailAddress" />

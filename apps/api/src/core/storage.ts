@@ -14,7 +14,7 @@ function s3(): S3Client {
   if (!storageReady()) throw new Error('Storage is not set up');
   const c = config();
   client ??= new S3Client({
-    region: c.S3_REGION, endpoint: c.S3_ENDPOINT, credentials: { accessKeyId: c.S3_ACCESS_KEY_ID!, secretAccessKey: c.S3_SECRET_ACCESS_KEY! },
+    region: c.S3_REGION, endpoint: c.S3_ENDPOINT, forcePathStyle: c.S3_ADDRESSING === 'path', credentials: { accessKeyId: c.S3_ACCESS_KEY_ID!, secretAccessKey: c.S3_SECRET_ACCESS_KEY! },
     // Presigned PUTs must not carry a checksum the browser cannot compute.
     requestChecksumCalculation: 'WHEN_REQUIRED', responseChecksumValidation: 'WHEN_REQUIRED',
   });

@@ -25,6 +25,8 @@ const Env = z.object({
   S3_ACCESS_KEY_ID: z.string().optional(),
   S3_SECRET_ACCESS_KEY: z.string().optional(),
   S3_REGION: z.string().default('auto'),
+  /** `path` for stores that answer CORS only on path-style addresses (the Railway bucket); the same switch as on the face service. */
+  S3_ADDRESSING: z.enum(['virtual', 'path']).default('virtual'),
   FACE_SERVICE_URL: z.string().optional(),
   FACE_INTERNAL_KEY: z.string().optional(),
   SCOUT_PSEUDONYM_SECRET: z.string().optional(),

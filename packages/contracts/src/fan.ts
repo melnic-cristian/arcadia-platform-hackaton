@@ -116,6 +116,10 @@ export const Loyalty = z.object({
   tier: Tier, points: z.number(), toNext: z.number().nullable(), nextTier: z.string().nullable(), perks: z.array(z.string()),
   /** What the next tier adds, shown locked. Empty at Gold. */
   nextPerks: z.array(z.string()),
+  /** Tier thresholds, for the progress bar ("Fan 0 · Silver 200 · Gold 500"). */
+  tiers: z.array(z.object({ name: Tier, from: z.number() })),
+  /** Newest first, at most 20: where the points came from. */
+  history: z.array(z.object({ id: z.string(), label: z.string(), detail: z.string(), points: z.number(), at: z.string() })),
   howToEarn: z.array(z.object({ label: z.string(), points: z.number() })),
 });
 export type Loyalty = z.infer<typeof Loyalty>;

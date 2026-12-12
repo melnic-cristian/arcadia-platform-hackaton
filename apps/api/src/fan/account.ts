@@ -165,7 +165,37 @@ export async function loyalty(user: AuthUser): Promise<fan.Loyalty> {
     tier, points: u.loyalty_points, toNext: next ? next.at - u.loyalty_points : null, nextTier: next?.name ?? null, perks: PERKS[tier],
     nextPerks: next ? PERKS[next.name].filter((x) => !x.startsWith('Everything in')) : [],
     howToEarn: [{ label: 'Each show you go to', points: 100 }, { label: 'An order with an add-on', points: 20 }, { label: 'Claiming an offer with a bonus', points: 20 }],
+    tiers: [{ name: 'Fan', from: 0 }, { name: 'Silver', from: 200 }, { name: 'Gold', from: 500 }],
+    history: await pointsHistory(user.id),
   };
+}
+
+const REASON: Record<string, string> = { offer: 'Offer claimed', addon: 'Order with an add-on' };
+
+/**
+ * The ledger, joined to the order's show. Points from before the ledger existed (sign-up bonus, seed) have no rows:
+ * they show as one "Starting points" line dated at sign-up, so the list always adds up to the balance.
+ */
+async function pointsHistory(userId: string): Promise<fan.Loyalty['history']> {
+  const [rows, totals] = await Promise.all([
+    db.query(
+      `select l.id, l.points, l.reason, l.created_at, a.name as artist, e.venue, o.qty
+       from loyalty_ledger l left join orders o on o.id = l.order_id left join events e on e.id = o.event_id left join artists a on a.id = e.artist_id
+       where l.user_id = $1 order by l.created_at desc limit 20`, [userId]),
+    db.one<{ points: number; ledger: number; created_at: Date }>(
+      `select u.loyalty_points as points, u.created_at, coalesce((select sum(points) from loyalty_ledger where user_id = u.id), 0)::int as ledger
+       from users u where u.id = $1`, [userId]),
+  ]);
+  const history: fan.Loyalty['history'] = rows.map((r) => ({
+    id: r.id, points: r.points, at: r.created_at.toISOString(),
+    label: [REASON[r.reason] ?? 'Points', r.artist].filter(Boolean).join(' · '),
+    detail: [r.venue, r.qty ? `${r.qty} ticket${r.qty === 1 ? '' : 's'}` : null].filter(Boolean).join(' · '),
+  }));
+  const opening = totals ? totals.points - totals.ledger : 0;
+  if (opening > 0 && history.length < 20) {
+    history.push({ id: `start-${userId}`, points: opening, at: totals!.created_at.toISOString(), label: 'Starting points', detail: 'Added when the account was created' });
+  }
+  return history;
 }
 
 export async function home(user: AuthUser): Promise<fan.FanHome> {

@@ -19,3 +19,14 @@ buildscript {
 }
 
 apply plugin: "com.facebook.react.rootproject"
+
+// Some libraries pin an older compileSdk (react-native-image-picker: 35), but RN 0.89's fbjni needs 36+.
+// Compile every Android library against the app's SDK; their minSdk and targetSdk are left alone.
+subprojects { sub ->
+    def bump = {
+        if (sub.hasProperty("android") && sub.plugins.hasPlugin("com.android.library")) {
+            sub.android.compileSdkVersion rootProject.ext.compileSdkVersion
+        }
+    }
+    if (sub.state.executed) bump() else sub.afterEvaluate { bump() }
+}

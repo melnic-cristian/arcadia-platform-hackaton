@@ -32,4 +32,18 @@ export const qk = {
     roster: (f?: F) => ['management', 'roster', f ?? {}] as const,
     signings: ['management', 'signings'] as const,
   },
+  fan: {
+    all: ['fan'] as const,
+    home: ['fan', 'home'] as const,
+    events: (q?: F) => ['fan', 'events', q ?? {}] as const,
+    event: (id: string) => ['fan', 'event', id] as const,
+    addons: ['fan', 'addons'] as const,
+    tickets: (scope: string) => ['fan', 'tickets', scope] as const,
+    ticket: (id: string) => ['fan', 'ticket', id] as const,
+    inbox: ['fan', 'inbox'] as const,
+    offer: (id: string) => ['fan', 'offer', id] as const,
+    artists: ['fan', 'artists'] as const,
+    artist: (id: string) => ['fan', 'artist', id] as const,
+    loyalty: ['fan', 'loyalty'] as const,
+  },
 };

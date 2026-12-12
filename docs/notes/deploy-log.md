@@ -3,6 +3,7 @@
 | When (Bucharest) | Commit | What | Result |
 |---|---|---|---|
 | 12 Dec 2026 11:05 | 6eada01 + Dockerfile | First deploy. Created Postgres and `api` in project Arcadia; `railway up -s api` from the local checkout | Seed 29 s; smoke passed (health, 4 logins, sync, 403/401 checks) |
+| 12 Dec 2026 12:10 | 3c41684 | Management module: migrations 010-014, seeds `management@1`, `management-analytics@2`, `management-news@2` | Seeds 8.4 s; smoke passed incl. 7 Management GETs |
 
 ## How to deploy the API
 

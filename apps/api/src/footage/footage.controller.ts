@@ -14,6 +14,7 @@ export class FootageController {
 
   @Roles('manager') @Post('management/media/upload-url') @HttpCode(200) uploadUrl(@Body() body: unknown) { return footage.uploadUrl(body); }
   @Roles('manager') @Post('management/media/:id/complete') @HttpCode(200) complete(@Param('id') id: string, @Body() body: unknown) { return footage.complete(parseId(id), body ?? {}); }
+  @Roles('manager') @Delete('management/media/:id') remove(@Param('id') id: string) { return footage.removeMedia(parseId(id)); }
   @Roles('manager') @Get('management/shows') shows() { return footage.shows(); }
   @Roles('manager') @Get('management/shows/:showId/media') showMedia(@Param('showId') id: string) { return footage.showMedia(parseId(id)); }
 

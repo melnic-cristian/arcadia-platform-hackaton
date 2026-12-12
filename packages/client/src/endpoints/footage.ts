@@ -13,6 +13,7 @@ export const footageApi = (api: ApiClient) => ({
   shows: () => api.get<{ showId: string; label: string; date: string; media: number }[]>('/management/shows'),
   uploadUrl: (body: f.UploadUrlBody) => api.post<f.UploadUrl>('/management/media/upload-url', body),
   completeUpload: (mediaId: string, body: f.CompleteBody = {}) => api.post<f.MediaAdminRow>(`/management/media/${mediaId}/complete`, body),
+  removeMedia: (mediaId: string) => api.del<{ ok: true }>(`/management/media/${mediaId}`),
   showMedia: (showId: string) => api.get<f.MediaAdminRow[]>(`/management/shows/${showId}/media`),
   // Artist
   artistShows: () => api.get<f.ArtistFootage>('/artist/footage'),

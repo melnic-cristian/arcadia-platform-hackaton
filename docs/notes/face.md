@@ -17,6 +17,7 @@ Written by the backend session.
 - **"Not you?"** hides the match for good (`footage_matches.hidden`); a later scan does not bring it back.
 - **Extra.** `FanFootage.available`; `Clip.kind`; `GET /management/shows` (shows that can take media, for the
   Footage tab); `event_media.uploaded_at` (a row exists from `upload-url`, and is listed after `complete`).
+- **Extra route.** `DELETE /management/media/:id` removes an uploaded file with its matches and cut clips.
 - **Showcase show** "Arcadia showcase · București · 11 Dec 2026" (Mira Vale): the team fans and the demo fan attended.
 - **Reset** deletes every face reference, match, selfie and cut clip. Uploaded show media stays.
 - **Artist photo** upload uses the same bucket (`artists/<id>/`).

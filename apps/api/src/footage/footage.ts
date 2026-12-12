@@ -220,6 +220,20 @@ export async function complete(mediaId: string, raw: unknown): Promise<footage.M
   return adminRow(await db.one(`${ADMIN} where em.id = $1`, [mediaId]));
 }
 
+/** Removes an uploaded file: the row, its matches, and every object cut from it. Seeded poster tiles cannot be removed. */
+export async function removeMedia(mediaId: string): Promise<{ ok: true }> {
+  const m = await db.one(`select storage_key, thumb_key, is_seed, artist_id, coalesce(event_id, past_show_id) as show_id from event_media where id = $1`, [mediaId]);
+  if (!m || m.is_seed) throw new NotFoundException('Media not found');
+  const cut = await db.query<{ clip_key: string | null; thumb_key: string | null }>(`select clip_key, thumb_key from footage_matches where media_id = $1`, [mediaId]);
+  await tx(async (q) => {
+    await q.exec(`delete from fan_notifications where media_id = $1`, [mediaId]);
+    await q.exec(`delete from event_media where id = $1`, [mediaId]);
+    await emit(q, 'footage.uploaded', { roles: ['manager'], artistIds: [m.artist_id] }, { mediaId, showId: m.show_id, removed: true });
+  });
+  await deleteObjects([m.storage_key, m.thumb_key, ...cut.flatMap((c) => [c.clip_key, c.thumb_key])]);
+  return { ok: true };
+}
+
 /** Shows that can take media: upcoming events and past shows of the last 60 days. For the Footage tab's picker. */
 export async function shows(): Promise<{ showId: string; label: string; date: string; media: number }[]> {
   const today = demoNow().toISOString().slice(0, 10);

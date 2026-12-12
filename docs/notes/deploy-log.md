@@ -6,7 +6,8 @@
 | 12 Dec 2026 11:30 | 3c41684 | Management module: migrations 010-014, seeds `management@1`, `management-analytics@2`, `management-news@2` | Seeds 8.4 s; smoke passed incl. 7 Management GETs |
 | 12 Dec 2026 11:36 | c0e5758 | Fan module: migration 030, no new seed | Smoke passed incl. /fan/home, /fan/events, /fan/inbox, /fan/tickets |
 | 12 Dec 2026 12:00 | 84787ba | Scout module: migrations 040 and 050, seed `scout@1` | Seed 0.3 s; smoke passed incl. 4 Scout GETs |
-| 12 Dec 2026 12:35 | 0c8c2cf | Artist module: migration 051, seed `artist@1` | Smoke passed incl. /artist/me, /artist/home, /artist/calendar |
+| 12 Dec 2026 12:10 | 0c8c2cf | Artist module: migration 051, seed `artist@1` | Smoke passed incl. /artist/me, /artist/home, /artist/calendar |
+| 12 Dec 2026 12:30 | f0482bd | Footage module: migration 060, seed `footage@1`. Created bucket `arcadia-media` and private service `face` (`railway up services/face --path-as-root -s face --ci`); bucket, face URL and shared key set as variables on `api` and `face` | Smoke passed incl. /artist/footage, /fan/footage. `FACE_THRESHOLD` not set: scanning is off |
 
 ## How to deploy the API
 

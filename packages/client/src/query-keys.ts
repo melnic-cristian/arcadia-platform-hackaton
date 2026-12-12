@@ -59,4 +59,16 @@ export const qk = {
     signed: ['scout', 'signed'] as const,
     providers: ['scout', 'providers'] as const,
   },
+  artist: {
+    all: ['artist'] as const,
+    invite: (code: string) => ['artist', 'invite', code] as const,
+    me: ['artist', 'me'] as const,
+    home: ['artist', 'home'] as const,
+    calendar: (q?: F) => ['artist', 'calendar', q ?? {}] as const,
+    show: (id: string) => ['artist', 'show', id] as const,
+    performance: (channel: string) => ['artist', 'performance', channel] as const,
+    song: (id: string) => ['artist', 'song', id] as const,
+    news: (tone: string) => ['artist', 'news', tone] as const,
+    newsItem: (id: string) => ['artist', 'newsItem', id] as const,
+  },
 };

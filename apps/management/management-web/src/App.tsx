@@ -4,6 +4,7 @@ import { Gate } from './lib/guard';
 import { LoginPage } from './screens/Login';
 import { OverviewPage } from './screens/Overview';
 import { EventPage, EventsPage } from './screens/Events';
+import { FootagePage } from './screens/Footage';
 import { CampaignPage, CampaignsPage } from './screens/Campaigns';
 import { TemplatesPage } from './screens/Templates';
 import { RosterPage } from './screens/Roster';
@@ -27,6 +28,7 @@ export function App() {
           <Route path="/roster" element={<Gate area="app"><RosterPage /></Gate>} />
           <Route path="/news" element={<Gate area="app"><NewsPage /></Gate>} />
           <Route path="/news/:id" element={<Gate area="app"><NewsDetailPage /></Gate>} />
+          <Route path="/footage" element={<Gate area="app"><FootagePage /></Gate>} />
           <Route path="/fans" element={<Gate area="app"><FansPage /></Gate>} />
           <Route path="/songs/:id" element={<Gate area="app"><SongPage /></Gate>} />
           <Route path="*" element={<Navigate to="/" replace />} />

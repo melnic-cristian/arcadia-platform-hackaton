@@ -1,6 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { QueryClient, QueryClientProvider, useQuery, useQueryClient } from '@tanstack/react-query';
-import { createApiClient, managementApi, platformApi, qk, startSyncLoop, type ApiClient } from '@client';
+import { createApiClient, footageApi, managementApi, platformApi, qk, startSyncLoop, type ApiClient } from '@client';
 import { syncMap, TOAST_ON_EVENT } from '@shared/sync-map';
 import { API_URL } from '../config';
 import { sessionStore } from '../session';
@@ -25,7 +25,7 @@ export function useAuth(): AuthValue {
 export function useApi() {
   const client = useContext(ApiCtx);
   if (!client) throw new Error('API missing');
-  return useMemo(() => ({ m: managementApi(client), platform: platformApi(client) }), [client]);
+  return useMemo(() => ({ m: managementApi(client), platform: platformApi(client), footage: footageApi(client) }), [client]);
 }
 
 export function useToast(): (message: string) => void {

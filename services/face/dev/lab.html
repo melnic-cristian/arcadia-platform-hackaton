@@ -1,0 +1,287 @@
+<!doctype html>
+<html lang="ro">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Laborator potrivire fețe (local)</title>
+<style>
+  :root { --bg:#0e0f12; --card:#17191e; --line:#2a2d35; --txt:#e8e9ec; --dim:#9096a3; --ok:#35c46a; --warn:#e9a23b; --no:#7b8190; --skip:#4a4e59; --bad:#e5534b; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--txt); font: 14px/1.45 -apple-system, "Segoe UI", sans-serif; }
+  main { max-width: 1180px; margin: 0 auto; padding: 20px; }
+  h1 { font-size: 20px; margin: 0 0 4px; } h2 { font-size: 15px; margin: 0 0 10px; }
+  .dim { color: var(--dim); } .small { font-size: 12px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; margin: 14px 0; }
+  .row { display: flex; gap: 16px; flex-wrap: wrap; align-items: flex-start; }
+  .grow { flex: 1 1 320px; min-width: 0; }
+  button, .filebtn { background: #2b2f3a; color: var(--txt); border: 1px solid #3a3f4c; border-radius: 8px; padding: 7px 12px; font: inherit; cursor: pointer; }
+  button:hover, .filebtn:hover { background: #353a47; }
+  input[type=text] { background: #101216; color: var(--txt); border: 1px solid #3a3f4c; border-radius: 8px; padding: 7px 10px; font: inherit; width: 150px; }
+  input[type=range] { width: 220px; vertical-align: middle; }
+  input[type=file] { display: none; }
+  table { border-collapse: collapse; width: 100%; font-size: 13px; }
+  th, td { text-align: left; padding: 4px 8px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+  th { color: var(--dim); font-weight: 500; }
+  tr.hl td { background: #252936; }
+  .pill { display: inline-block; padding: 1px 8px; border-radius: 99px; font-size: 12px; font-weight: 600; }
+  .p-match { background: rgba(53,196,106,.18); color: var(--ok); } .p-rej { background: rgba(233,162,59,.18); color: var(--warn); }
+  .p-pre { background: rgba(123,129,144,.2); color: #b3b8c4; } .p-skip { background: rgba(74,78,89,.35); color: var(--dim); }
+  .stage { position: relative; display: inline-block; line-height: 0; max-width: 100%; }
+  .stage img { max-width: 100%; border-radius: 6px; }
+  .box { position: absolute; border: 2px solid; border-radius: 3px; cursor: pointer; }
+  .box span { position: absolute; left: -2px; bottom: 100%; font-size: 11px; line-height: 1.2; padding: 1px 4px; white-space: nowrap; color: #0b0c0e; font-weight: 600; }
+  .b-match { border-color: var(--ok); } .b-match span { background: var(--ok); }
+  .b-rej { border-color: var(--warn); } .b-rej span { background: var(--warn); }
+  .b-pre { border-color: var(--no); } .b-skip { border-color: var(--skip); border-style: dashed; border-width: 1px; }
+  .box.hl { outline: 2px solid #fff; z-index: 2; }
+  .legend span { margin-right: 14px; } .sw { display: inline-block; width: 11px; height: 11px; border: 2px solid; border-radius: 2px; vertical-align: -1px; margin-right: 5px; }
+  .verdict { font-size: 15px; font-weight: 600; } .yes { color: var(--ok); } .nope { color: var(--dim); } .bad { color: var(--bad); }
+  .frames { display: flex; gap: 8px; flex-wrap: wrap; } .frames .f { width: 180px; } .frames .cap { font-size: 11px; color: var(--dim); line-height: 1.6; }
+  .tl { display: flex; align-items: flex-end; gap: 2px; height: 70px; border-bottom: 1px solid var(--line); margin: 8px 0 2px; position: relative; }
+  .tl i { flex: 1; min-width: 3px; background: var(--skip); border-radius: 2px 2px 0 0; } .tl i.m { background: var(--ok); } .tl i.r { background: var(--warn); }
+  .tl .thr { position: absolute; left: 0; right: 0; border-top: 1px dashed #fff8; }
+  .steps li { margin: 3px 0; } ol.steps { margin: 6px 0 0; padding-left: 20px; }
+  .thumb { width: 70px; border-radius: 6px; vertical-align: middle; margin-right: 8px; }
+  .person { display: flex; align-items: center; margin: 6px 0; }
+</style>
+<main>
+  <h1>Laborator potrivire fețe</h1>
+  <div class="dim">Pagină locală, temporară. Nimic nu se salvează: selfie-urile stau doar în memoria acestui proces, fișierele sunt analizate și aruncate.</div>
+
+  <div class="card">
+    <h2>Cum decide sistemul</h2>
+    <ol class="steps">
+      <li><b>Detecție.</b> Găsește toate fețele din poză sau din cadrele clipului (2 cadre pe secundă).</li>
+      <li><b>Filtre de calitate.</b> O față sub <b id="cMinFace">60</b> px lățime sau prea neclară (claritate sub <b id="cMinBlur">40</b>) este sărită: nu se compară cu nimeni.</li>
+      <li><b>Pre-filtru rapid (SFace).</b> Fiecare față rămasă primește un scor de asemănare cu selfie-ul. Sub pragul de pre-filtru, fața este respinsă pe loc.</li>
+      <li><b>Decizia (AuraFace).</b> Doar fețele care au trecut de pre-filtru ajung la modelul lent și precis. Scorul lui, comparat cu pragul final, decide singur.</li>
+    </ol>
+    <div class="small dim" style="margin-top:8px">Scorul este între -1 și 1: 1 = aceeași față, în jur de 0 = persoane diferite. Aici modelul lent rulează pe toate fețele, ca să vezi și ce ar fi sărit pre-filtrul.</div>
+  </div>
+
+  <div class="card">
+    <h2>Praguri <span class="dim small">(mută-le și vezi cum se schimbă deciziile, fără să reîncarci nimic)</span></h2>
+    <div class="row">
+      <div>Pre-filtru SFace <input type="range" id="pre" min="0" max="0.6" step="0.005"> <b id="preV"></b> <span class="dim small" id="preD"></span></div>
+      <div>Prag final AuraFace <input type="range" id="thr" min="0" max="0.8" step="0.002"> <b id="thrV"></b> <span class="dim small" id="thrD"></span></div>
+      <button id="reset">Înapoi la valorile serviciului</button>
+    </div>
+    <div class="legend small" style="margin-top:10px">
+      <span><i class="sw" style="border-color:var(--ok)"></i>potrivire</span>
+      <span><i class="sw" style="border-color:var(--warn)"></i>a trecut pre-filtrul, respinsă de AuraFace</span>
+      <span><i class="sw" style="border-color:var(--no)"></i>respinsă de pre-filtru</span>
+      <span><i class="sw" style="border-color:var(--skip);border-style:dashed"></i>sărită (prea mică sau neclară)</span>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>1. Selfie de referință</h2>
+    <div class="row">
+      <div>
+        <input type="text" id="who" value="persoana" placeholder="nume">
+        <label class="filebtn">Alege selfie <input type="file" id="selfie" accept="image/*,.heic,.avif" multiple></label>
+        <button id="clear">Șterge toate</button>
+        <button id="team" hidden>Rulează setul din team-photos</button>
+        <div class="small dim" style="margin-top:6px">Un selfie trebuie să aibă o singură față, de minimum <span id="cEnrol">120</span> px. Poți adăuga mai multe persoane, cu nume diferite.</div>
+      </div>
+      <div class="grow" id="people"><span class="dim">Niciun selfie încă.</span></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>2. Poze și clipuri de la eveniment</h2>
+    <label class="filebtn">Alege fișiere <input type="file" id="files" accept="image/*,video/*,.heic,.avif" multiple></label>
+    <button id="wipe">Golește rezultatele</button>
+    <span id="status" class="dim" style="margin-left:10px"></span>
+    <div id="summary" style="margin-top:10px"></div>
+  </div>
+
+  <div id="results"></div>
+</main>
+<script>
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+let cfg = {}, results = [], selfies = [];
+
+async function api(method, path, body) {
+  const r = await fetch(path, { method, body, headers: body ? { 'content-type': 'application/octet-stream' } : {} });
+  const j = await r.json().catch(() => null);
+  if (!r.ok) throw new Error((j && j.detail) || ('Eroare ' + r.status));
+  return j;
+}
+
+// What happens to one face with the current sliders.
+function judge(face) {
+  if (!face.usable) return { state: 'skip', label: face.reason === 'small' ? `prea mică (${face.widthPx} px)` : `neclară (${face.blur})` };
+  const pre = +$('pre').value, thr = +$('thr').value;
+  let best = null, top = null;
+  for (const [name, s] of Object.entries(face.scores)) {
+    if (!top || s.sface > top.s.sface) top = { name, s };
+    if (s.sface >= pre && (!best || s.auraface > best.s.auraface)) best = { name, s };
+  }
+  if (!top) return { state: 'pre', label: 'niciun selfie', who: null };
+  if (!best) return { state: 'pre', who: top.name, s: top.s, label: 'respinsă de pre-filtru' };
+  if (best.s.auraface >= thr) return { state: 'match', who: best.name, s: best.s, label: 'potrivire' };
+  return { state: 'rej', who: best.name, s: best.s, label: 'respinsă de AuraFace' };
+}
+const PILL = { match: 'p-match', rej: 'p-rej', pre: 'p-pre', skip: 'p-skip' };
+const n3 = (v) => (v === undefined || v === null ? '–' : v.toFixed(3));
+
+function stage(frame, key, big) {
+  const boxes = frame.faces.map((f, i) => {
+    const j = judge(f);
+    const tag = j.state === 'match' || j.state === 'rej' ? `<span>${esc(j.who)} ${n3(j.s.auraface)}</span>` : '';
+    return `<div class="box b-${j.state}" data-k="${key}-${i}" style="left:${f.box[0] * 100}%;top:${f.box[1] * 100}%;width:${f.box[2] * 100}%;height:${f.box[3] * 100}%" title="${esc(j.label)}">${big || j.state === 'match' ? tag : ''}</div>`;
+  }).join('');
+  return `<div class="stage"><img src="data:image/jpeg;base64,${frame.image}">${boxes}</div>`;
+}
+
+function faceTable(frame, key) {
+  const rows = frame.faces.map((f, i) => ({ f, i, j: judge(f) }));
+  const order = { match: 0, rej: 1, pre: 2, skip: 3 };
+  rows.sort((a, b) => order[a.j.state] - order[b.j.state] || ((b.j.s ? b.j.s.auraface : -9) - (a.j.s ? a.j.s.auraface : -9)));
+  const shown = rows.filter((r) => r.j.state !== 'skip').slice(0, 25);
+  const skipped = rows.filter((r) => r.j.state === 'skip');
+  const pre = +$('pre').value;
+  let h = '<table><tr><th>Față<th>Lățime<th>Claritate<th>Cel mai apropiat<th>SFace<th>Pre-filtru<th>AuraFace<th>Decizie</tr>';
+  for (const { f, i, j } of shown) {
+    h += `<tr data-k="${key}-${i}"><td>#${i + 1}<td>${f.widthPx} px<td>${f.blur}<td>${j.who ? esc(j.who) : '–'}<td>${j.s ? n3(j.s.sface) : '–'}`
+      + `<td>${j.s ? (j.s.sface >= pre ? 'trece' : 'nu trece') : '–'}<td>${j.s ? n3(j.s.auraface) : '–'}<td><span class="pill ${PILL[j.state]}">${esc(j.label)}</span></tr>`;
+  }
+  h += '</table>';
+  const more = rows.filter((r) => r.j.state !== 'skip').length - shown.length;
+  if (more > 0) h += `<div class="small dim">și încă ${more} fețe respinse</div>`;
+  if (skipped.length) {
+    const small = skipped.filter((r) => r.f.reason === 'small').length;
+    h += `<div class="small dim" style="margin-top:6px">${skipped.length} fețe sărite înainte de comparare: ${small} prea mici, ${skipped.length - small} neclare.</div>`;
+  }
+  return h;
+}
+
+function fileStats(r) {
+  let usable = 0, total = 0, toSlow = 0, match = 0, detect = 0, slow = 0; const who = {}; const times = [];
+  for (const fr of r.frames) {
+    detect += fr.detectMs; slow += fr.slowMs;
+    for (const f of fr.faces) {
+      total++; if (!f.usable) continue; usable++;
+      const j = judge(f);
+      if (j.state === 'match' || j.state === 'rej') toSlow++;
+      if (j.state === 'match') { match++; who[j.who] = Math.max(who[j.who] || -1, j.s.auraface); times.push(fr.t); }
+    }
+  }
+  // What the real service would spend on the slow model: only faces that pass the pre-filter.
+  const perFace = usable ? slow / usable : 0;
+  return { usable, total, toSlow, match, who, times, detect, slow, cascadeMs: Math.round(detect + perFace * toSlow) };
+}
+
+function segments(times) {
+  const out = [];
+  for (const t of [...new Set(times)].sort((a, b) => a - b)) {
+    if (out.length && t - out[out.length - 1][1] < 2) out[out.length - 1][1] = t; else out.push([t, t]);
+  }
+  return out.map(([a, b]) => [a, b + 0.5]);
+}
+
+function render() {
+  const pre = +$('pre').value, thr = +$('thr').value;
+  $('preV').textContent = pre.toFixed(3); $('thrV').textContent = thr.toFixed(3);
+  $('preD').textContent = cfg.prefilter != null ? `(serviciu: ${cfg.prefilter})` : '';
+  $('thrD').textContent = cfg.threshold != null ? `(serviciu: ${cfg.threshold})` : '';
+  let html = '', sum = '';
+  results.forEach((r, ri) => {
+    const st = fileStats(r);
+    const names = Object.entries(st.who).map(([n, s]) => `${esc(n)} (${s.toFixed(3)})`).join(', ');
+    let verdict = st.match ? `<span class="verdict yes">Potrivire: ${names}</span>` : '<span class="verdict nope">Nicio potrivire</span>';
+    if (!st.usable) verdict = `<span class="verdict nope">Nicio față folosibilă</span> <span class="dim small">(${st.total} detectate, toate prea mici sau neclare)</span>`;
+    let body;
+    if (r.kind === 'photo') {
+      const fr = r.frames[0];
+      body = `<div class="row"><div class="grow" style="flex-basis:420px">${stage(fr, ri + '-0', true)}</div><div class="grow" style="overflow-x:auto">${faceTable(fr, ri + '-0')}</div></div>`;
+    } else {
+      // One bar per sampled frame: the best AuraFace score among faces that pass the pre-filter.
+      const bars = r.frames.map((fr) => {
+        let best = null, st2 = '';
+        for (const f of fr.faces) { const j = judge(f); if (j.s && (j.state === 'match' || j.state === 'rej') && (best === null || j.s.auraface > best)) { best = j.s.auraface; } if (j.state === 'match') st2 = 'm'; else if (j.state === 'rej' && st2 !== 'm') st2 = 'r'; }
+        const hgt = best === null ? 3 : Math.max(3, Math.min(100, best / 0.8 * 100));
+        return `<i class="${st2}" style="height:${hgt}%" title="${fr.t.toFixed(1)} s${best === null ? '' : ' · AuraFace ' + best.toFixed(3)}"></i>`;
+      }).join('');
+      const segs = segments(st.times).map(([a, b]) => `${a.toFixed(1)}–${b.toFixed(1)} s`).join(', ');
+      const shown = r.frames.map((fr, fi) => ({ fr, fi })).filter(({ fr }) => fr.image && fr.faces.some((f) => ['match', 'rej'].includes(judge(f).state)));
+      body = `<div class="small dim">${r.frames.length} cadre analizate (2 pe secundă). Bare: cel mai bun scor AuraFace din cadru; linia punctată = pragul final.</div>`
+        + `<div class="tl"><div class="thr" style="bottom:${Math.min(100, thr / 0.8 * 100)}%"></div>${bars}</div>`
+        + `<div class="small dim" style="display:flex;justify-content:space-between"><span>0 s</span><span>${r.frames[r.frames.length - 1].t.toFixed(1)} s</span></div>`
+        + (segs ? `<p>Clip tăiat pentru fan: <b>${segs}</b> <span class="dim small">(aproximativ, din cadrele analizate; serviciul caută apoi cadrul exact de început și de sfârșit. Aparițiile la sub 2 s una de alta devin un singur clip)</span></p>` : '')
+        + `<div class="frames">${shown.map(({ fr, fi }) => `<div class="f">${stage(fr, ri + '-' + fi, false)}<div class="cap">${fr.t.toFixed(1)} s · ${fr.faces.filter((f) => f.usable).length} fețe folosibile</div></div>`).join('')}</div>`
+        + (shown.length ? '' : '<div class="dim">Niciun cadru cu o față care trece de pre-filtru.</div>');
+    }
+    html += `<div class="card"><div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:10px"><div><b>${esc(r.name)}</b> <span class="dim small">${r.kind === 'video' ? 'clip' : 'poză ' + r.frames[0].width + '×' + r.frames[0].height}</span><br>${verdict}</div>`
+      + `<div class="small dim" style="text-align:right">${st.total} fețe detectate · ${st.usable} folosibile · ${st.toSlow} trec de pre-filtru · ${st.match} potrivite<br>`
+      + `detecție + SFace ${st.detect} ms · AuraFace pe toate ${st.slow} ms · <b style="color:var(--txt)">în serviciu ≈ ${st.cascadeMs} ms</b></div></div>${body}</div>`;
+    sum += `<tr><td>${esc(r.name)}<td>${st.match ? '<span class="pill p-match">potrivire</span> ' + names : st.usable ? '<span class="pill p-pre">nimic</span>' : '<span class="pill p-skip">fără fețe folosibile</span>'}<td>${st.usable} / ${st.total}<td>${st.toSlow}<td>${st.cascadeMs} ms</tr>`;
+  });
+  $('results').innerHTML = html;
+  const all = results.map(fileStats);
+  $('summary').innerHTML = results.length ? `<table><tr><th>Fișier<th>Rezultat<th>Fețe folosibile / detectate<th>Ajung la AuraFace<th>Timp estimat în serviciu</tr>${sum}`
+    + `<tr><td><b>Total</b><td>${all.filter((s) => s.match).length} din ${all.length} fișiere cu potrivire<td>${all.reduce((a, s) => a + s.usable, 0)} / ${all.reduce((a, s) => a + s.total, 0)}<td>${all.reduce((a, s) => a + s.toSlow, 0)}<td>${all.reduce((a, s) => a + s.cascadeMs, 0)} ms</tr></table>`
+    + '<div class="small dim" style="margin-top:6px">Timpul estimat nu include descărcarea, decodarea clipului și tăierea lui.</div>' : '';
+}
+
+function renderPeople(people) {
+  $('people').innerHTML = selfies.length ? selfies.map((s) => `<div class="person"><img class="thumb" src="data:image/jpeg;base64,${s.thumb}"><div><b>${esc(s.name)}</b> · ${esc(s.file)}<br>`
+    + (s.ok ? `<span class="yes">acceptat</span> <span class="dim small">față ${s.faceWidth} px, claritate ${s.blur}</span>` : `<span class="bad">respins: ${esc(s.problem)}</span>`) + '</div></div>').join('')
+    : '<span class="dim">Niciun selfie încă.</span>';
+}
+
+$('selfie').onchange = async (e) => {
+  for (const f of e.target.files) {
+    try {
+      const r = await api('POST', '/selfie?name=' + encodeURIComponent($('who').value.trim() || 'persoana'), f);
+      selfies.push({ ...r, name: $('who').value.trim() || 'persoana', file: f.name });
+    } catch (err) { selfies.push({ ok: false, problem: err.message, name: $('who').value, file: f.name, thumb: '' }); }
+    renderPeople();
+  }
+  e.target.value = '';
+  if (results.length) $('status').textContent = 'Selfie nou: reîncarcă fișierele de eveniment ca să fie comparate și cu el.';
+};
+$('clear').onclick = async () => { await api('DELETE', '/people'); selfies = []; renderPeople(); };
+$('wipe').onclick = () => { results = []; render(); $('status').textContent = ''; };
+$('files').onchange = async (e) => {
+  const list = [...e.target.files]; let i = 0;
+  if (!selfies.some((s) => s.ok)) $('status').textContent = 'Atenție: nu există niciun selfie acceptat, deci nu are cu cine compara.';
+  for (const f of list) {
+    $('status').textContent = `Analizez ${f.name} (${++i} din ${list.length})…`;
+    try { results.push(await api('POST', '/file?name=' + encodeURIComponent(f.name), f)); }
+    catch (err) { results.push({ name: f.name + ' — ' + err.message, kind: 'photo', frames: [{ t: 0, faces: [], detectMs: 0, slowMs: 0, image: '', width: 0, height: 0 }] }); }
+    render();
+  }
+  $('status').textContent = `Gata: ${list.length} fișiere.`;
+  e.target.value = '';
+};
+$('team').onclick = async () => {
+  const dir = await api('GET', '/folder'); let i = 0;
+  await api('DELETE', '/people'); selfies = []; results = []; render();
+  for (const [person, files] of Object.entries(dir.refs)) for (const f of files) {
+    try { selfies.push({ ...(await api('POST', `/folder/selfie?person=${encodeURIComponent(person)}&name=${encodeURIComponent(f)}`)), name: person, file: f }); }
+    catch (err) { selfies.push({ ok: false, problem: err.message, name: person, file: f, thumb: '' }); }
+    renderPeople();
+  }
+  for (const f of dir.event) {
+    $('status').textContent = `Analizez ${f} (${++i} din ${dir.event.length})…`;
+    try { results.push(await api('POST', '/folder/file?name=' + encodeURIComponent(f))); } catch (err) { /* unreadable file: skip */ }
+    render();
+  }
+  $('status').textContent = `Gata: ${dir.event.length} fișiere din team-photos.`;
+};
+$('pre').oninput = $('thr').oninput = render;
+$('reset').onclick = () => { $('pre').value = cfg.prefilter ?? 0.25; $('thr').value = cfg.threshold ?? 0.38; render(); };
+document.addEventListener('mouseover', (e) => {
+  const el = e.target.closest('[data-k]'); document.querySelectorAll('.hl').forEach((x) => x.classList.remove('hl'));
+  if (el) document.querySelectorAll(`[data-k="${el.dataset.k}"]`).forEach((x) => x.classList.add('hl'));
+});
+(async () => {
+  cfg = await api('GET', '/config');
+  $('cMinFace').textContent = cfg.minFace; $('cMinBlur').textContent = cfg.minBlur; $('cEnrol').textContent = cfg.enrolMinFace;
+  $('reset').onclick(); renderPeople();
+  api('GET', '/folder').then((d) => { $('team').hidden = !d.event.length; });
+})();
+</script>
+</html>

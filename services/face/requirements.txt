@@ -2,5 +2,6 @@ fastapi==0.115.*
 uvicorn==0.32.*
 opencv-python-headless==4.10.*
 numpy<3
-boto3==1.35.*
+boto3>=1.36,<2
 psycopg[binary]==3.2.*
+onnxruntime>=1.20,<2   # AuraFace (the deciding model in the cascade)

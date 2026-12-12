@@ -20,7 +20,7 @@ const duration = (s: number | null): string | null => (s == null ? null : `${Mat
 
 async function fanState(userId: string) {
   const u = await db.one<{ footage_opt_in: boolean; refs: number }>(
-    `select footage_opt_in, (select count(*)::int from face_references r where r.user_id = u.id) as refs from users u where u.id = $1`, [userId]);
+    `select footage_opt_in, (select count(distinct r.source_key)::int from face_references r where r.user_id = u.id) as refs from users u where u.id = $1`, [userId]);
   return { optIn: Boolean(u?.footage_opt_in), refs: u?.refs ?? 0 };
 }
 
@@ -109,7 +109,11 @@ export async function addFace(user: AuthUser, raw: unknown): Promise<footage.Fac
       if (!shows.length) return;
       const res = await face.scanUser(user.id, shows);
       console.log(`[footage] scan-user: ${res.matches} matches in ${res.ms} ms`);
+      // Media uploaded before anyone could be searched for has now been compared with every enrolled fan who was there.
+      await db.exec(
+        `update event_media set scan_status = 'done', scanned_at = now() where scan_status = 'none' and uploaded_at is not null and coalesce(event_id, past_show_id) = any($1::uuid[])`, [shows]);
       await announce([user.id]);
+      await tx((q) => emit(q, 'footage.scanned', { roles: ['manager'] }, { showIds: shows }));
     } catch {
       console.error('[footage] scan-user failed');
     }
@@ -219,13 +223,17 @@ export async function complete(mediaId: string, raw: unknown): Promise<footage.M
   const eligible = await db.one<{ n: number }>(
     `select count(*)::int as n from users u where u.footage_opt_in and u.deleted_at is null and exists (select 1 from face_references r where r.user_id = u.id)
        and (exists (select 1 from tickets t where t.user_id = u.id and t.event_id = $1 and t.status <> 'cancelled') or exists (select 1 from past_attendance pa where pa.user_id = u.id and pa.show_id = $1))`, [m.show_id]);
-  let jobId: string | null = null;
-  if (eligible?.n && faceReady()) jobId = await face.scan({ media_ids: [mediaId] }).then((r) => r.job_id).catch(() => null);
+  const scan = Boolean(eligible?.n && faceReady());
+  // The row is marked uploaded before the scan is asked for: the face service only picks up uploaded media.
   await tx(async (q) => {
-    await q.exec(`update event_media set uploaded_at = coalesce(uploaded_at, now()), title = coalesce($2::text, title), scan_status = $3 where id = $1`, [mediaId, b.title || null, jobId ? 'queued' : 'none']);
+    await q.exec(`update event_media set uploaded_at = coalesce(uploaded_at, now()), title = coalesce($2::text, title), scan_status = $3 where id = $1`, [mediaId, b.title || null, scan ? 'queued' : 'none']);
     if (!m.uploaded_at) await emit(q, 'footage.uploaded', { roles: ['manager'], artistIds: [m.artist_id] }, { mediaId, showId: m.show_id });
   });
-  if (jobId) void follow(jobId, mediaId, m.artist_id, m.show_id);
+  if (scan) {
+    const jobId = await face.scan({ media_ids: [mediaId] }).then((r) => r.job_id).catch(() => null);
+    if (jobId) void follow(jobId, mediaId, m.artist_id, m.show_id);
+    else await db.exec(`update event_media set scan_status = 'failed' where id = $1 and scan_status = 'queued'`, [mediaId]);
+  }
   return adminRow(await db.one(`${ADMIN} where em.id = $1`, [mediaId]));
 }
 

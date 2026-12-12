@@ -1,0 +1,139 @@
+<!doctype html>
+<!-- Local test page for the footage finder. Not the Fan app and never deployed: it only talks to a local API.
+     Serve it with:  python3 -m http.server 8108 --bind 127.0.0.1 -d services/face/dev  -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Footage finder · local test</title>
+<style>
+  body { font: 15px/1.45 -apple-system, "Segoe UI", sans-serif; margin: 0; background: #111; color: #eee; }
+  main { max-width: 760px; margin: 0 auto; padding: 20px 16px 60px; }
+  h1 { font-size: 20px; margin: 0 0 4px; } h2 { font-size: 16px; margin: 28px 0 8px; }
+  .dim { color: #999; } .bad { color: #ff8a8a; } .good { color: #8fe3a4; }
+  section { background: #1b1b1b; border-radius: 12px; padding: 14px 16px; margin-top: 14px; }
+  input[type=text], input[type=email], input[type=password] { width: 100%; box-sizing: border-box; padding: 9px 10px; margin: 4px 0 10px; border-radius: 8px; border: 1px solid #333; background: #111; color: #eee; font: inherit; }
+  button, label.btn { display: inline-block; padding: 9px 14px; border-radius: 8px; border: 0; background: #e9e9e9; color: #111; font: inherit; font-weight: 600; cursor: pointer; margin: 4px 6px 4px 0; }
+  button.quiet { background: #2a2a2a; color: #eee; } button:disabled { opacity: .45; cursor: default; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
+  .tile { background: #000; border-radius: 10px; overflow: hidden; position: relative; }
+  .tile img { width: 100%; aspect-ratio: 1; object-fit: cover; display: block; cursor: pointer; }
+  .tile .meta { padding: 6px 8px; font-size: 12px; } .tag { position: absolute; top: 6px; left: 6px; background: #000a; padding: 2px 7px; border-radius: 20px; font-size: 11px; }
+  dialog { background: #000; color: #eee; border: 0; border-radius: 12px; padding: 12px; max-width: 94vw; }
+  dialog img, dialog video { max-width: 88vw; max-height: 76vh; display: block; margin: 0 auto 10px; }
+  [hidden] { display: none !important; }
+</style>
+<main>
+  <h1>Footage finder · local test</h1>
+  <div class="dim">A plain page for testing the selfie → matches path against a local API. Not the Fan app.</div>
+
+  <section id="login">
+    <label>API <input id="api" type="text" value="http://localhost:3007/api"></label>
+    <label>Team fan e-mail <input id="email" type="email" autocomplete="username"></label>
+    <label>Password <input id="password" type="password" autocomplete="current-password"></label>
+    <button id="signin">Sign in</button> <span id="loginMsg" class="bad"></span>
+  </section>
+
+  <div id="app" hidden>
+    <section>
+      <div><b id="who"></b> · <span id="state" class="dim"></span></div>
+      <button id="optin">Turn on the footage finder</button>
+      <label class="btn" id="selfieBtn">Take a selfie<input id="selfie" type="file" accept="image/*" capture="user" hidden></label>
+      <button id="erase" class="quiet">Delete my face data</button>
+      <button id="optout" class="quiet">Turn off</button>
+      <div id="msg"></div>
+      <div id="timer" class="dim"></div>
+    </section>
+    <h2>Moments</h2>
+    <div id="moments" class="dim">Nothing yet.</div>
+  </div>
+
+  <dialog id="viewer">
+    <div id="stage"></div>
+    <span class="tag" style="position:static">AI-matched</span>
+    <button id="notme" class="quiet">Not you? Remove this moment</button>
+    <button id="close">Close</button>
+  </dialog>
+</main>
+<script>
+const $ = (id) => document.getElementById(id);
+let token = null, timerStart = null, known = 0, current = null, poll = null;
+
+function assertLocal(base) {
+  const h = new URL(base).hostname;
+  if (!(h === 'localhost' || h === '127.0.0.1' || h === '[::1]' || h.endsWith('.localhost') || /^(10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.)/.test(h))) throw new Error('This page only talks to a local API.');
+}
+async function api(method, path, body) {
+  const base = $('api').value.replace(/\/$/, '');
+  assertLocal(base);
+  const res = await fetch(base + path, { method, headers: { ...(body !== undefined ? { 'Content-Type': 'application/json' } : {}), ...(token ? { Authorization: 'Bearer ' + token } : {}) }, body: body !== undefined ? JSON.stringify(body) : undefined });
+  const out = await res.json().catch(() => null);
+  if (!res.ok) throw new Error((out && out.message) || ('Request failed (' + res.status + ')'));
+  return out;
+}
+function say(text, cls) { $('msg').textContent = text || ''; $('msg').className = cls || ''; }
+
+$('signin').onclick = async () => {
+  $('loginMsg').textContent = '';
+  try {
+    const s = await api('POST', '/auth/login', { email: $('email').value.trim(), password: $('password').value, app: 'fan' });
+    token = s.token; $('password').value = '';
+    $('who').textContent = s.user.displayName || s.user.firstName || s.user.email || 'Signed in';
+    $('login').hidden = true; $('app').hidden = false;
+    await refresh(); poll = setInterval(refresh, 3000);
+  } catch (e) { $('loginMsg').textContent = e.message; }
+};
+
+async function refresh() {
+  let f;
+  try { f = await api('GET', '/fan/footage'); } catch (e) { say(e.message, 'bad'); return; }
+  $('state').textContent = (f.optIn ? 'opted in' : 'not opted in') + ' · ' + (f.enrolled ? 'selfie on file' : 'no selfie') + (f.available ? '' : ' · finder not switched on');
+  $('optin').hidden = f.optIn; $('optout').hidden = !f.optIn; $('selfieBtn').hidden = !f.optIn; $('erase').hidden = !f.enrolled;
+  const total = f.shows.reduce((n, s) => n + s.items.length, 0);
+  if (timerStart && total > known) { $('timer').textContent = 'Selfie → first matches on screen: ' + ((performance.now() - timerStart) / 1000).toFixed(1) + ' s (' + total + ' moments)'; timerStart = null; }
+  known = total;
+  const box = $('moments'); box.replaceChildren();
+  if (!total) { box.textContent = f.optIn ? (f.enrolled ? 'No moments found yet.' : 'Add a selfie to find your moments.') : 'Turn on the footage finder to see your moments.'; box.className = 'dim'; return; }
+  box.className = '';
+  for (const show of f.shows) {
+    const h = document.createElement('h2'); h.textContent = show.label + ' · ' + show.items.length; box.append(h);
+    const grid = document.createElement('div'); grid.className = 'grid';
+    for (const it of show.items) {
+      const tile = document.createElement('div'); tile.className = 'tile';
+      const img = document.createElement('img'); img.loading = 'lazy'; img.alt = it.title || it.kind; if (it.thumbUrl) img.src = it.thumbUrl;
+      img.onclick = () => open(it);
+      const tag = document.createElement('span'); tag.className = 'tag'; tag.textContent = it.kind === 'video' ? 'Clip ' + Math.round(it.tEnd - it.tStart) + ' s' : 'Photo';
+      const meta = document.createElement('div'); meta.className = 'meta'; meta.textContent = it.title || '';
+      tile.append(img, tag, meta); grid.append(tile);
+    }
+    box.append(grid);
+  }
+}
+function open(it) {
+  current = it; const stage = $('stage'); stage.replaceChildren();
+  if (it.kind === 'video' && it.url) { const v = document.createElement('video'); v.src = it.url; v.controls = true; v.autoplay = true; v.playsInline = true; stage.append(v); }
+  else { const i = document.createElement('img'); i.src = it.url || it.thumbUrl || ''; stage.append(i); }
+  $('viewer').showModal();
+}
+$('close').onclick = () => { $('stage').replaceChildren(); $('viewer').close(); };
+$('notme').onclick = async () => { try { await api('POST', '/fan/footage/' + current.mediaId + '/hide'); } catch (e) { say(e.message, 'bad'); } $('close').onclick(); refresh(); };
+$('optin').onclick = async () => { try { await api('PATCH', '/fan/footage/consent', { optIn: true }); say('The footage finder is on. Add a selfie.', 'good'); } catch (e) { say(e.message, 'bad'); } refresh(); };
+$('optout').onclick = async () => { if (!confirm('Turn off and delete your face data?')) return; try { await api('PATCH', '/fan/footage/consent', { optIn: false }); say('Turned off. Your face data was deleted.'); } catch (e) { say(e.message, 'bad'); } refresh(); };
+$('erase').onclick = async () => { if (!confirm('Delete your face data and all your moments?')) return; try { await api('DELETE', '/fan/footage/face'); say('Your face data was deleted.'); } catch (e) { say(e.message, 'bad'); } refresh(); };
+
+// The photo is drawn to a canvas so it is sent as a JPEG of a sensible size, the right way up.
+$('selfie').onchange = async (ev) => {
+  const file = ev.target.files[0]; ev.target.value = '';
+  if (!file) return;
+  say('Checking your photo…', 'dim'); $('timer').textContent = '';
+  try {
+    const bmp = await createImageBitmap(file, { imageOrientation: 'from-image' });
+    const scale = Math.min(1, 1600 / Math.max(bmp.width, bmp.height));
+    const c = document.createElement('canvas'); c.width = Math.round(bmp.width * scale); c.height = Math.round(bmp.height * scale);
+    c.getContext('2d').drawImage(bmp, 0, 0, c.width, c.height);
+    const started = performance.now();
+    const out = await api('POST', '/fan/footage/face', { imageBase64: c.toDataURL('image/jpeg', 0.9) });
+    if (out.enrolled) { timerStart = started; say('Selfie accepted. Looking through your shows…', 'good'); }
+    else say(out.problem || 'We could not use this photo. Try another one.', 'bad');
+  } catch (e) { say(e.message, 'bad'); }
+  refresh();
+};
+</script>

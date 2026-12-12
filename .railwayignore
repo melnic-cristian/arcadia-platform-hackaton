@@ -12,3 +12,5 @@
 apps/fan/ios/
 apps/fan/android/
 apps/fan/web/
+# The face scanner's original working copy (its own repo, .env files, team photos): never committed or uploaded.
+face-matching/

@@ -15,6 +15,7 @@ const ITEMS: Item[] = [
   { to: '/news', label: 'News', icon: 'news', badge: 'news' },
   { to: '/campaigns', label: 'Campaigns', icon: 'send' },
   { to: '/roster', label: 'Roster', icon: 'users' },
+  { to: '/footage', label: 'Footage', icon: 'play' },
 ];
 const PHONE: Item[] = [ITEMS[0]!, ITEMS[1]!, ITEMS[2]!, ITEMS[3]!];
 

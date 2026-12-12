@@ -11,3 +11,6 @@ android/build
 android/.gradle
 __pycache__
 .venv
+
+# Local working copy of the face scanner (own repo, .env files, team photos). The service lives in services/face.
+/face-matching/

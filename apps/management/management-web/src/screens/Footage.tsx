@@ -76,9 +76,10 @@ export function FootagePage() {
           <div className="cols">
             <div className="col">
               <Card className="strong">
-                <CardHead title={show?.label ?? 'Pick a show'} right={
-                  <Button small disabled={!showId || busy} onClick={() => input.current?.click()}><Icon name="plus" size={14} /> Upload</Button>
-                } />
+                <div className="row">
+                  <h3 className="h3 grow">{show?.label ?? 'Pick a show'}</h3>
+                  <Button inline disabled={!showId || busy} onClick={() => input.current?.click()}><Icon name="plus" size={14} /> Upload</Button>
+                </div>
                 <input ref={input} type="file" multiple accept="image/jpeg,image/png,video/mp4,video/quicktime" hidden onChange={(e) => { void upload(e.target.files); e.target.value = ''; }} />
                 <p className="caption">
                   {show ? `${dayMonth(show.date)} · ${rows.length} file${rows.length === 1 ? '' : 's'} · ${matched} fan match${matched === 1 ? '' : 'es'}. ` : null}
@@ -107,7 +108,7 @@ export function FootagePage() {
                         <td><StatusBadge {...SCAN[r.scanStatus === 'none' && r.matchedFans ? 'done' : r.scanStatus]} /></td>
                         <td>{r.matchedFans}</td>
                         <td>{r.scanStatus !== 'scanning' ? (
-                          <Button small variant="secondary" aria-label="Remove file" disabled={remove.isPending} onClick={() => { if (window.confirm(`Remove ${r.title ?? 'this file'}? Its matches and cut clips are deleted too.`)) remove.mutate(r.mediaId); }}><Icon name="trash" size={14} /></Button>
+                          <Button small inline variant="secondary" aria-label="Remove file" disabled={remove.isPending} onClick={() => { if (window.confirm(`Remove ${r.title ?? 'this file'}? Its matches and cut clips are deleted too.`)) remove.mutate(r.mediaId); }}><Icon name="trash" size={14} /></Button>
                         ) : null}</td>
                       </tr>
                     ))}</tbody>

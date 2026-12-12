@@ -8,6 +8,7 @@ import { useApi } from '../lib/api';
 import { errorText, useEntry } from '../lib/guard';
 import { badgeTone, changeText, inDaysLabel, placeTitle, scheduleMeta, showDateParts, soldLine } from '@shared/copy';
 import { Shell, SignOutLink, useLayout } from '../ui/shell';
+import { ClipPoster, CLIP_THUMB_ASPECT_RATIO } from '../ui/ClipPoster';
 import { Icon } from '../ui/icons';
 import { AiTag, Card, EmptyCard, KpiTile, LineChart, Overline, ProgressBar, ScreenState, StatusBadge, pagePad, type } from '../ui/ui';
 import { colors } from '../ui/tokens';
@@ -165,7 +166,8 @@ function FootageBlock({ footage, onOpen }: { footage: NonNullable<ArtistHome['fo
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8 }}>
         {footage.clips.map((clip) => (
           <Pressable key={clip.id} onPress={onOpen} style={{ width: 150, gap: 8 }}>
-            <View style={{ height: 200, borderRadius: 12, backgroundColor: colors.purpleSurface, borderWidth: 1, borderColor: colors.border, alignItems: 'center', justifyContent: 'center' }}>
+            <View style={{ width: '100%', aspectRatio: CLIP_THUMB_ASPECT_RATIO, borderRadius: 12, overflow: 'hidden', backgroundColor: colors.purpleSurface, borderWidth: 1, borderColor: colors.border, alignItems: 'center', justifyContent: 'center' }}>
+              <ClipPoster url={clip.thumbUrl} />
               <Icon name="play" color={colors.text} />
               {clip.durationS != null ? (
                 <View style={{ position: 'absolute', right: 8, bottom: 8, backgroundColor: '#00000099', borderRadius: 6, paddingHorizontal: 6, paddingVertical: 2 }}>

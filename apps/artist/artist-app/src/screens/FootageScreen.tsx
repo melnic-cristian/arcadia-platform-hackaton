@@ -1,4 +1,4 @@
-import { Image, Pressable, ScrollView, Text, View } from 'react-native';
+import { Pressable, ScrollView, Text, View } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import { useQuery } from '@tanstack/react-query';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
@@ -7,6 +7,7 @@ import type { Nav, RootParamList } from '../nav';
 import { useApi } from '../lib/api';
 import { errorText, useEntry } from '../lib/guard';
 import { BackButton, Shell, SignOutLink, useLayout } from '../ui/shell';
+import { ClipPoster, CLIP_THUMB_ASPECT_RATIO } from '../ui/ClipPoster';
 import { Icon } from '../ui/icons';
 import { Card, EmptyCard, ScreenState, pagePad, type } from '../ui/ui';
 import { colors } from '../ui/tokens';
@@ -74,8 +75,8 @@ export function FootageShowScreen({ route, navigation }: NativeStackScreenProps<
               <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
                 {data.clips.map((clip) => (
                   <Pressable key={clip.mediaId} onPress={() => nav.navigate('Clip', { showId: data.showId, mediaId: clip.mediaId })} style={{ width: desktop ? 180 : '48%', gap: 8 }}>
-                    <View style={{ aspectRatio: 9 / 16, borderRadius: 12, overflow: 'hidden', backgroundColor: colors.purpleSurface, borderWidth: 1, borderColor: colors.border, alignItems: 'center', justifyContent: 'center' }}>
-                      {clip.posterUrl ? <Image source={{ uri: clip.posterUrl }} style={{ position: 'absolute', width: '100%', height: '100%' }} /> : null}
+                    <View style={{ width: '100%', aspectRatio: CLIP_THUMB_ASPECT_RATIO, borderRadius: 12, overflow: 'hidden', backgroundColor: colors.purpleSurface, borderWidth: 1, borderColor: colors.border, alignItems: 'center', justifyContent: 'center' }}>
+                      <ClipPoster url={clip.posterUrl} />
                       <Icon name="play" color={colors.text} />
                       {clip.readyToPost ? <Text style={{ position: 'absolute', top: 8, left: 8, backgroundColor: colors.accent, color: colors.onAccent, fontSize: 11, borderRadius: 6, overflow: 'hidden', paddingHorizontal: 6, paddingVertical: 2 }}>Ready to post</Text> : null}
                       {clip.durationLabel ? <Text style={[type.micro, { position: 'absolute', right: 8, bottom: 8, backgroundColor: '#00000099', paddingHorizontal: 6, borderRadius: 6, overflow: 'hidden' }]}>{clip.durationLabel}</Text> : null}
@@ -107,8 +108,8 @@ export function ClipScreen({ route, navigation }: NativeStackScreenProps<RootPar
           {clip ? (
             <View style={{ gap: 12, maxWidth: 420 }}>
               <BackButton onPress={() => navigation.goBack()} />
-              <View style={{ aspectRatio: 9 / 16, borderRadius: 16, overflow: 'hidden', backgroundColor: colors.purpleSurface, alignItems: 'center', justifyContent: 'center' }}>
-                {clip.posterUrl ? <Image source={{ uri: clip.posterUrl }} style={{ position: 'absolute', width: '100%', height: '100%' }} /> : null}
+              <View style={{ width: '100%', aspectRatio: 9 / 16, borderRadius: 16, overflow: 'hidden', backgroundColor: colors.purpleSurface, alignItems: 'center', justifyContent: 'center' }}>
+                <ClipPoster url={clip.posterUrl} />
                 <Icon name="play" color={colors.text} size={36} />
               </View>
               <Text style={type.h2}>{clip.title}</Text>

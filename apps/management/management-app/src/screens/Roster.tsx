@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Image, Linking, View } from 'react-native';
+import { Image, Linking, StyleSheet, View } from 'react-native';
 import { artistPhoto, imageSource } from '@ui/photos';
 import { useNavigation } from '@react-navigation/native';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
@@ -46,12 +46,15 @@ export function RosterScreen() {
 
 function ArtistCard({ r }: { r: R }) {
   const pending = !!r.onboarding;
+  const photo = artistPhoto(r.id);
   const sellTone = r.avgSellThrough == null ? 'accent' : r.avgSellThrough < 50 ? 'danger' : r.avgSellThrough < 70 ? 'warning' : 'accent';
   const stat = (label: string, value: string, color?: string) => <View style={{ flexBasis: '30%', flexGrow: 1 }}><T v="micro">{label}</T><T v="smallStrong" color={color}>{value}</T></View>;
   return (
     <Card selected={pending} style={pending ? { backgroundColor: colors.accentSoft } : undefined}>
       <Row gap={10}>
-        <View style={{ width: 34, height: 34, borderRadius: 17, backgroundColor: colors.purpleSurface, alignItems: 'center', justifyContent: 'center', overflow: 'hidden' }}>{artistPhoto(r.id) != null ? <Image source={imageSource(artistPhoto(r.id)!)} style={{ width: 34, height: 34 }} /> : <T v="micro" color={colors.purpleText}>{initials(r.name)}</T>}</View>
+        <View style={styles.avatar}>
+          {photo != null ? <Image source={imageSource(photo)} style={styles.avatarImage} resizeMode="cover" accessible={false} /> : <T v="micro" color={colors.purpleText}>{initials(r.name)}</T>}
+        </View>
         <View style={{ flex: 1 }}><T v="bodyStrong">{r.name}</T><T v="micro" color={pending ? colors.accent : colors.muted}>{pending ? `New signing · ${r.onboarding!.done} of ${r.onboarding!.total} steps` : r.genre ?? ''}</T></View>
       </Row>
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
@@ -67,6 +70,11 @@ function ArtistCard({ r }: { r: R }) {
     </Card>
   );
 }
+
+const styles = StyleSheet.create({
+  avatar: { width: 34, height: 34, flexShrink: 0, borderRadius: 17, backgroundColor: colors.purpleSurface, alignItems: 'center', justifyContent: 'center', overflow: 'hidden' },
+  avatarImage: { position: 'absolute', top: 0, left: 0, width: '100%', height: '100%' },
+});
 
 function Onboarding({ s, onAddEvent }: { s: Signings['items'][number]; onAddEvent: () => void }) {
   const api = useApi();

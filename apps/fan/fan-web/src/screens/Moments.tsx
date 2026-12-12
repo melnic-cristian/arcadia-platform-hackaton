@@ -127,7 +127,7 @@ export function MomentScreen() {
         <Text variant="micro" tone="subtle">{item.url ? '' : 'The file is being prepared. Try again in a minute.'}</Text>
       </View>
       <View style={s.row}>
-        <Button label="Share as clip" style={s.flex} disabled={!item.url} onPress={() => void Share.share({ message: `Me at ${artist} live: ${item.url}`, url: item.url ?? undefined })} />
+        <Button label={item.kind === 'video' ? 'Share clip' : 'Share photo'} style={s.flex} disabled={!item.url} onPress={() => void Share.share({ message: `Me at ${artist} live: ${item.url}`, url: item.url ?? undefined })} />
         <Button label="Save" kind="secondary" style={s.flex} disabled={!item.url} onPress={() => void Linking.openURL(item.url!)} />
       </View>
       <Text variant="caption" tone="subtle">Links to your moments work for 15 minutes. Open the app again for a fresh one.</Text>

@@ -25,7 +25,16 @@ Native identifiers: bundle id / application id `ro.arcadiasound.fan`, display na
 cd android && ./gradlew assembleRelease   # app/build/outputs/apk/release/app-release.apk (debug keystore, fine for the demo)
 ```
 
-iOS: open `ios/ArcadiaFan.xcworkspace` in Xcode, Release scheme, run on a cable-connected iPhone with your team.
+iOS on your iPhone (cable, Developer Mode on, Xcode signed in to your Apple account under Settings → Accounts):
+
+```bash
+npm run ios:device               # Release build, JS bundled, production API; installs and opens the app
+```
+
+`TEAM_ID=<team>` picks the signing team, `DEVICE=<udid>` the phone, `CONFIG=Debug` a Metro build. With a free
+(Personal Team) account the app runs for 7 days, then run the command again; the first time, trust the account on the
+phone in Settings → General → VPN & Device Management. In Xcode use `ios/ArcadiaFan.xcworkspace`, never the
+`.xcodeproj`.
 
 ## Deploy the web build
 

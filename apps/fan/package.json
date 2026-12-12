@@ -10,7 +10,8 @@
     "build:web": "vite build --config web/vite.config.mts",
     "typecheck": "tsc --noEmit",
     "fonts": "react-native-asset",
-    "lint": "eslint ."
+    "lint": "eslint .",
+    "ios:device": "bash scripts/ios-device.sh"
   },
   "dependencies": {
     "@react-native-async-storage/async-storage": "^2.2.0",

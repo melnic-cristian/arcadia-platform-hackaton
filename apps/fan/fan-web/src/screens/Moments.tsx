@@ -18,6 +18,7 @@ import { EmptyState, ErrorState, Skeleton } from '../ui/States';
 import { Screen } from '../ui/Screen';
 import { Text } from '../ui/Text';
 
+const GAP = 8;
 const mine = () => api.footage.mine();
 const KEY = ['footage', 'mine'] as const;
 
@@ -54,18 +55,23 @@ export function MomentsScreen() {
             </View>
             <Chip label={show.newCount ? `${show.newCount} new` : plural(show.items.length, 'moment')} state={show.newCount ? 'accent' : 'tag'} />
           </View>
-          <View style={s.thumbs}>
-            {show.items.map((i) => (
-              <Pressable key={`${i.mediaId}-${i.tStart}`} accessibilityRole="button" accessibilityLabel={clipLabel(i)} style={s.thumb} onPress={() => nav.navigate('Moment', { showId: show.showId, mediaId: i.mediaId })}>
+          <ThumbGrid>{(size) => show.items.map((i) => (
+              <Pressable key={`${i.mediaId}-${i.tStart}`} accessibilityRole="button" accessibilityLabel={clipLabel(i)} style={[s.thumb, { width: size, height: size }]} onPress={() => nav.navigate('Moment', { showId: show.showId, mediaId: i.mediaId })}>
                 {i.thumbUrl ? <Image source={{ uri: i.thumbUrl }} style={StyleSheet.absoluteFill} resizeMode="cover" /> : null}
                 {i.kind === 'video' ? <View style={s.badge}><Text variant="micro">{clipLabel(i)}</Text></View> : <Text variant="micro" tone="subtle">{i.thumbUrl ? '' : clipLabel(i)}</Text>}
               </Pressable>
-            ))}
-          </View>
+            ))}</ThumbGrid>
         </Card>
       ))}
     </Screen>
   );
+}
+
+/** Three squares per row, sized from the row's measured width; the card grows with the number of rows. */
+function ThumbGrid({ children }: { children: (size: number) => React.ReactNode }) {
+  const [width, setWidth] = useState(0);
+  const size = width ? Math.floor((width - GAP * 2) / 3) : 0;
+  return <View style={s.thumbs} onLayout={(e) => setWidth(e.nativeEvent.layout.width)}>{size ? children(size) : null}</View>;
 }
 
 /** Moment player (14:536). "Not you? Remove this moment" hides it for good. */
@@ -107,7 +113,7 @@ export function MomentScreen() {
       </Pressable>
     }>
       <AppBar title={`${artist} live`} subtitle={place ?? show.date} />
-      <View style={[s.player, photoUrl && ratio ? { aspectRatio: ratio, minHeight: 240 } : s.playerFixed]}>
+      <View style={[s.player, photoUrl && ratio ? { width: '100%', aspectRatio: Math.min(ratio, 1.6) } : s.playerFixed]}>
         {item.kind === 'photo' && item.url ? <Image source={{ uri: item.url }} style={StyleSheet.absoluteFill} resizeMode="contain" accessibilityLabel="You in the crowd"
             onLoad={(e) => { const src = (e.nativeEvent as { source?: { width?: number; height?: number } }).source; if (src?.width && src.height) setRatio(Math.max(0.8, src.width / src.height)); }} />
           : item.thumbUrl ? <Image source={{ uri: item.thumbUrl }} style={StyleSheet.absoluteFill} resizeMode="cover" accessibilityLabel="You in the crowd" /> : null}
@@ -134,8 +140,8 @@ const s = StyleSheet.create({
   gap: { gap: 12 },
   gap2: { gap: 2 },
   row: { flexDirection: 'row', alignItems: 'center', gap: 10 },
-  thumbs: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  thumb: { width: '31.5%', aspectRatio: 1, borderRadius: 10, backgroundColor: colors.bgSurface2, alignItems: 'center', justifyContent: 'center', overflow: 'hidden' },
+  thumbs: { flexDirection: 'row', flexWrap: 'wrap', gap: GAP },
+  thumb: { borderRadius: 10, backgroundColor: colors.bgSurface2, alignItems: 'center', justifyContent: 'center', overflow: 'hidden' },
   badge: { position: 'absolute', left: 6, bottom: 6, paddingHorizontal: 6, paddingVertical: 2, borderRadius: 6, backgroundColor: colors.overlay },
   playerFixed: { height: 440 },
   player: { borderRadius: radius.cardLarge, backgroundColor: colors.bgSurface2, padding: 14, justifyContent: 'space-between', overflow: 'hidden' },

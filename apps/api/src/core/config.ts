@@ -33,6 +33,8 @@ const Env = z.object({
   LASTFM_API_KEY: z.string().optional(),
   MUSICBRAINZ_USER_AGENT: z.string().optional(),
   SCOUT_CRON_ENABLED: z.string().default('true'),
+  /** Daily provider run times, Europe/Bucharest, comma separated. */
+  SCOUT_CRON_TIMES: z.string().default('06:00'),
 });
 export type Config = z.infer<typeof Env>;
 

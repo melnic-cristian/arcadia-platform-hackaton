@@ -27,7 +27,8 @@ Written by the backend session.
 - **Label check.** A label line that is neither the artist's own name nor a known distributor counts as a label, so
   small independent labels make an artist "likely signed" and hide them from Discover unless "Unsigned only" is off.
   In the first local run 80 of 120 were hidden this way.
-- **Daily run.** A timer at 06:00 Europe/Bucharest when `SCOUT_CRON_ENABLED=true`; `POST /scout/providers/run`
+- **Daily run.** A timer at the times in `SCOUT_CRON_TIMES` (Europe/Bucharest, comma separated, default `06:00`) when
+  `SCOUT_CRON_ENABLED` is `true` (the default); the boot log names the next run; `POST /scout/providers/run`
   starts one by hand and returns at once. A run of 120 new artists takes about 7 minutes.
 - **Reset** un-signs today's signings (artist, invite, steps, connections, Artist app user), removes prospects added
   by link, clears pipeline state of pool prospects, and restores the personas' stages, log, watchlist and spike.

@@ -12,6 +12,7 @@ import { Candidate, mapGenre, Provider, ProviderError, Ref, ReleaseInfo } from '
 import { youtube } from './providers/youtube';
 import { loadRow, METRIC, rowView } from './prospects';
 import { pseudonymFor, releaseTitle } from './pseudonym';
+import { bucharestSinceMidnight, parseTimes, secondsUntilNext } from './schedule-time';
 
 // The provider job (SCOUT-DATA §8). The only code that reads scout_provider_refs.
 // Real names exist here in memory only: nothing in this file logs, stores or returns one.
@@ -250,28 +251,35 @@ export async function trackLink(user: AuthUser, raw: unknown): Promise<scout.Tra
   return { status: 'tracked', prospect: rowView(await loadRow(user.id, id)), message: 'Tracked. The name shown is fictional; the numbers are real.' };
 }
 
-/** Daily at 06:00 Europe/Bucharest, when SCOUT_CRON_ENABLED is true. */
+/** Daily at the times in SCOUT_CRON_TIMES (Europe/Bucharest, default 06:00), when SCOUT_CRON_ENABLED is true. */
 @Injectable()
 export class ScoutSchedule implements OnModuleInit, OnModuleDestroy {
   private timer: NodeJS.Timeout | null = null;
 
   onModuleInit(): void {
-    if (config().SCOUT_CRON_ENABLED !== 'true') return;
+    if (config().SCOUT_CRON_ENABLED !== 'true') {
+      console.log('[scout] daily provider run is off (SCOUT_CRON_ENABLED)');
+      return;
+    }
     this.arm();
   }
   onModuleDestroy(): void {
     if (this.timer) clearTimeout(this.timer);
   }
   private arm(): void {
-    const now = new Date();
-    const parts = new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Bucharest', hour: 'numeric', minute: 'numeric', second: 'numeric', hourCycle: 'h23' }).formatToParts(now);
-    const get = (t: string) => Number(parts.find((p) => p.type === t)?.value ?? 0);
-    const sinceMidnight = get('hour') * 3600 + get('minute') * 60 + get('second');
-    const wait = ((6 * 3600 - sinceMidnight + 86_400) % 86_400 || 86_400) * 1000;
+    const times = parseTimes(config().SCOUT_CRON_TIMES);
+    const wait = secondsUntilNext(bucharestSinceMidnight(new Date()), times);
+    if (wait == null) {
+      console.error('[scout] SCOUT_CRON_TIMES has no valid HH:MM time: daily provider run is off');
+      return;
+    }
+    const at = new Date(Date.now() + wait * 1000);
+    console.log(`[scout] next provider run at ${new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Bucharest', dateStyle: 'medium', timeStyle: 'short' }).format(at)} (Europe/Bucharest)`);
     this.timer = setTimeout(() => {
+      console.log('[scout] scheduled provider run starting');
       void startRun().catch(() => undefined);
       this.arm();
-    }, wait);
+    }, wait * 1000);
     this.timer.unref();
   }
 }

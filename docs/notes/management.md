@@ -41,3 +41,27 @@ Written by the backend session. The working code wins; these are the places it d
 ## AI
 - With no `ANTHROPIC_API_KEY` every Disco text is the template text ("From your data"). Nothing breaks.
 - A reworded fact that said "correlation" must still say it, or the template text is used.
+
+## Management web (apps/management/management-web)
+
+Built from the Management frames (fetched into `docs/design/management/`). Where the design and the API or the rules
+differ, the site follows the API and the rules:
+
+| Design | What the site does | Why |
+| --- | --- | --- |
+| € and "Bronze" | lei and "Fan" | CLAUDE.md realism rules |
+| Campaign review: Email channel, "Send Thu 11 Dec, 18:00 · best open rate" | Fan app notification + event page banner only; "Now · to the Fan app inbox" with a confirm dialog | workstream §3: no Email, no scheduling |
+| Campaign results: "Clicked through" | Not shown | not tracked (workstream §3) |
+| Results chart axis "6 weeks out … show day" | Hours after the send (Sent · 24 h · 48 h · 72 h) | the series is per hour |
+| News detail: "Share with the team" | Not built | the platform cannot post to channels |
+| Fans: "Clips shared", "Reward Gold fans", "All tiers" chip, a city on top fans | "Following an artist" KPI; "Create Gold-only offer" only; no tier filter; no city | not in the API / we never know where fans live |
+| Roster: two frames with different columns and numbers | One table with every column from both; numbers from the API | |
+| Overview: "Shows behind pace" also on phone, avg sell-through | Phone shows 4 KPIs (as in 15:2938) | |
+| Sidebar "Calendar" | Not in the nav | no Management calendar screen; 46:5840 marks it "Soon" |
+| Talent pipeline | Opens the Scout site when `VITE_SCOUT_URL` is set, "Soon" otherwise | Scout web is not deployed yet |
+| Search "artists, events, fans" | Artists and events only (from `GET /management/filters`) | there is no search endpoint, and fans are never searchable |
+| Disco on Overview | "Ask Disco" opens the panel for that alert's show, release or story | `GET /management/disco` needs a scope; unscoped it is empty |
+| Templates: "History" tab | Not built; sent campaigns are in the Campaigns list | |
+
+Also fixed in `packages/client/src/format.ts`: `percent(70)` printed "7%" (trailing zeros were cut from whole
+numbers). Every app that used `percent`, `signedPercent` or `compact` with 0 digits showed wrong numbers ending in 0.

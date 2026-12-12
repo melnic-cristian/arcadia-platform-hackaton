@@ -2,8 +2,10 @@
 
 const grouped = (n: number) => Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ',');
 
+/** Fixed digits without trailing decimal zeros: 2.50 → "2.5", 70 → "70" (never "7"). */
 function trim(n: number, digits: number): string {
-  return n.toFixed(digits).replace(/\.?0+$/, '');
+  const s = n.toFixed(digits);
+  return s.includes('.') ? s.replace(/\.?0+$/, '') : s;
 }
 
 /** 41K, 2.41M, 984 */

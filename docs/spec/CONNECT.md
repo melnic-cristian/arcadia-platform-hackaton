@@ -44,7 +44,7 @@ pre-event work: never used, read or changed.
 | Custom domains (optional, Cloudflare) | TBD — DEPLOY §4a | platform + human |
 | API | `https://api-production-66b96e10.up.railway.app/api` (health: `/api/health`) | platform, 12 Dec |
 | Fan web | `https://web-fan-production.up.railway.app` (service `web-fan`, `apps/fan/fan-web/Dockerfile`) | platform, 12 Dec |
-| Management web | TBD | platform, Sync 1 |
+| Management web | `https://management-web-production-9954a048.up.railway.app` (service `management-web`, `apps/management/management-web/Dockerfile`) | management, 12 Dec |
 | Scout web | TBD | platform, Sync 1 |
 | Artist web | TBD (also `ARTIST_APP_URL` for invite links) | platform, Sync 1 |
 | face | private only: `http://face.railway.internal:<port>` | face, Phase 1 |

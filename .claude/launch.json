@@ -4,8 +4,15 @@
     {
       "name": "fan-web",
       "runtimeExecutable": "npm",
-      "runtimeArgs": ["--prefix", "apps/fan", "run", "web", "--", "--strictPort"],
+      "runtimeArgs": ["--prefix", "apps/fan/fan-web", "run", "web", "--", "--strictPort", "--port", "5173"],
       "port": 5173,
+      "env": { "VITE_API_URL": "http://localhost:3001/api" }
+    },
+    {
+      "name": "management-web",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": ["--prefix", "apps/management/management-web", "run", "web", "--", "--strictPort"],
+      "port": 5174,
       "env": { "VITE_API_URL": "http://localhost:3001/api" }
     }
   ]

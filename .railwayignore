@@ -1,0 +1,14 @@
+# Railway uploads the repo for Docker builds; native build output never belongs in them.
+**/node_modules/
+**/ios/Pods/
+**/ios/build/
+**/android/.gradle/
+**/android/build/
+**/android/app/build/
+**/android/app/.cxx/
+**/dist/
+**/.vite/
+# Leftovers of the old apps/fan layout (now apps/fan/fan-app) on machines that built it before the move.
+apps/fan/ios/
+apps/fan/android/
+apps/fan/web/

@@ -30,3 +30,15 @@ and claim sheet, Artist profile (follow, upcoming, latest release), Loyalty, Pro
 | 13 | Release "trending in Romania" | `kind`, `releasedOn` | "Single · 10 Oct 2026" | — |
 | 14 | Moment player "Share as clip" (editor) | signed URL | System share sheet with the link; editor is P2 | — |
 | 15 | Privacy: "Download my data"; "stored encrypted in the EU" | no export route; bucket is in Amsterdam | No download row; copy says "stored in the EU" | export route if wanted |
+
+## Build and test status (12 Dec, 14:05)
+
+- Web: built and deployed (`web-fan`). Tested on localhost against a local API at 375 px and 1280 px: sign-up →
+  follow artists → photo step → Home; event → two ticket types + add-on → checkout → processing → confirmed →
+  ticket QR; campaign sent from Management → offer on Home and inbox within seconds → claim 2 tickets → campaign
+  results; calendar, profile, moments, privacy.
+- Android: debug APK runs on an emulator (Pixel, API 35); release APK built against the production API.
+- iOS: compiles for the simulator. Not run: the iOS 27.2 simulator runtime did not download (`xcodebuild
+  -downloadPlatform iOS` failed with "missingAssetUrl", then stalled). Install it from Xcode → Settings → Components.
+- Not tested: the selfie upload end to end (needs the face threshold), the native camera, push notifications (the
+  app has an inbox; there are no OS push notifications in this build).

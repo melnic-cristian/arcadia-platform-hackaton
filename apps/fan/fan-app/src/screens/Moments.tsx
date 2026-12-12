@@ -1,6 +1,6 @@
 import { useNavigation, useRoute, RouteProp } from '@react-navigation/native';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import React, { useEffect } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Image, Linking, Pressable, Share, StyleSheet, View } from 'react-native';
 import { qk } from '@client/query-keys';
 import type { FootageItem } from '@contracts/footage';
@@ -55,10 +55,10 @@ export function MomentsScreen() {
             <Chip label={show.newCount ? `${show.newCount} new` : plural(show.items.length, 'moment')} state={show.newCount ? 'accent' : 'tag'} />
           </View>
           <View style={s.thumbs}>
-            {show.items.slice(0, 3).map((i) => (
+            {show.items.map((i) => (
               <Pressable key={`${i.mediaId}-${i.tStart}`} accessibilityRole="button" accessibilityLabel={clipLabel(i)} style={s.thumb} onPress={() => nav.navigate('Moment', { showId: show.showId, mediaId: i.mediaId })}>
                 {i.thumbUrl ? <Image source={{ uri: i.thumbUrl }} style={StyleSheet.absoluteFill} resizeMode="cover" /> : null}
-                <Text variant="micro" tone="subtle">{i.thumbUrl ? '' : clipLabel(i)}</Text>
+                {i.kind === 'video' ? <View style={s.badge}><Text variant="micro">{clipLabel(i)}</Text></View> : <Text variant="micro" tone="subtle">{i.thumbUrl ? '' : clipLabel(i)}</Text>}
               </Pressable>
             ))}
           </View>
@@ -77,6 +77,13 @@ export function MomentScreen() {
   const show = q.data?.shows.find((x) => x.showId === showId);
   const item = show?.items.find((i) => i.mediaId === mediaId);
   const seen = useMutation({ mutationFn: () => api.footage.markSeen(showId), onSuccess: () => void qc.invalidateQueries({ queryKey: KEY }) });
+  // A photo is shown whole, in a frame with its own shape (not taller than 4:5, so a portrait does not fill the screen).
+  const photoUrl = item?.kind === 'photo' ? item.url : null;
+  const [ratio, setRatio] = useState<number | null>(null);
+  useEffect(() => {
+    if (!photoUrl) return;
+    Image.getSize(photoUrl, (w, h) => setRatio(Math.max(0.8, w / h)), () => setRatio(null));
+  }, [photoUrl]);
   useEffect(() => {
     if (show?.newCount) seen.mutate();
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -100,8 +107,10 @@ export function MomentScreen() {
       </Pressable>
     }>
       <AppBar title={`${artist} live`} subtitle={place ?? show.date} />
-      <View style={s.player}>
-        {item.thumbUrl || (item.kind === 'photo' && item.url) ? <Image source={{ uri: item.thumbUrl ?? item.url! }} style={StyleSheet.absoluteFill} resizeMode="cover" accessibilityLabel="You in the crowd" /> : null}
+      <View style={[s.player, photoUrl && ratio ? { aspectRatio: ratio, minHeight: 240 } : s.playerFixed]}>
+        {item.kind === 'photo' && item.url ? <Image source={{ uri: item.url }} style={StyleSheet.absoluteFill} resizeMode="contain" accessibilityLabel="You in the crowd"
+            onLoad={(e) => { const src = (e.nativeEvent as { source?: { width?: number; height?: number } }).source; if (src?.width && src.height) setRatio(Math.max(0.8, src.width / src.height)); }} />
+          : item.thumbUrl ? <Image source={{ uri: item.thumbUrl }} style={StyleSheet.absoluteFill} resizeMode="cover" accessibilityLabel="You in the crowd" /> : null}
         <View style={s.playerTop}>
           <Chip label={clipLabel(item)} />
           <Chip label="AI-matched" state="accent" />
@@ -125,9 +134,11 @@ const s = StyleSheet.create({
   gap: { gap: 12 },
   gap2: { gap: 2 },
   row: { flexDirection: 'row', alignItems: 'center', gap: 10 },
-  thumbs: { flexDirection: 'row', gap: 8 },
-  thumb: { flex: 1, height: 96, borderRadius: 10, backgroundColor: colors.bgSurface2, alignItems: 'center', justifyContent: 'center', overflow: 'hidden' },
-  player: { height: 440, borderRadius: radius.cardLarge, backgroundColor: colors.bgSurface2, padding: 14, justifyContent: 'space-between', overflow: 'hidden' },
+  thumbs: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
+  thumb: { width: '31.5%', aspectRatio: 1, borderRadius: 10, backgroundColor: colors.bgSurface2, alignItems: 'center', justifyContent: 'center', overflow: 'hidden' },
+  badge: { position: 'absolute', left: 6, bottom: 6, paddingHorizontal: 6, paddingVertical: 2, borderRadius: 6, backgroundColor: colors.overlay },
+  playerFixed: { height: 440 },
+  player: { borderRadius: radius.cardLarge, backgroundColor: colors.bgSurface2, padding: 14, justifyContent: 'space-between', overflow: 'hidden' },
   playerTop: { flexDirection: 'row', justifyContent: 'space-between' },
   play: { width: 56, height: 56, borderRadius: 28, backgroundColor: colors.lightSurface, alignItems: 'center', justifyContent: 'center', alignSelf: 'center' },
 });

@@ -6,6 +6,7 @@ import { Button } from '../ui/Button';
 import { Checkbox } from '../ui/Controls';
 import { Input } from '../ui/Input';
 import { Screen } from '../ui/Screen';
+import { SocialAuth } from '../ui/SocialAuth';
 import { Text } from '../ui/Text';
 
 export function SignUpScreen() {
@@ -40,6 +41,7 @@ export function SignUpScreen() {
   return (
     <Screen auth split footer={<Button label="Continue" onPress={submit} loading={busy} />}>
       <AppBar title="Create account" subtitle="Step 1 of 3" onBack={() => nav.goBack()} />
+      <SocialAuth mode="signup" dividerLabel="or with e-mail" />
       <Input label="Full name" value={name} onChangeText={setName} autoComplete="name" textContentType="name" />
       <Input label="Email" value={email} onChangeText={setEmail} autoCapitalize="none" keyboardType="email-address" autoComplete="email" textContentType="emailAddress" />
       <Input label="Password" value={password} onChangeText={setPassword} secureTextEntry autoComplete="new-password" textContentType="newPassword" hint="At least 8 characters, one number." />

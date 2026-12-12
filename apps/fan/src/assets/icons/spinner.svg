@@ -1,0 +1,11 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="72" height="72" viewBox="0 0 72 72" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="Spinner" clip-path="url(#clip0_0_4)">
+<circle id="Track" cx="36" cy="36" r="33" stroke-width="6" stroke="#22222E"/>
+<path id="Arc" d="M36 3C40.3336 3 44.6248 3.85357 48.6286 5.51198C52.6323 7.17038 56.2702 9.60114 59.3345 12.6655C62.3989 15.7298 64.8296 19.3677 66.488 23.3714C68.1464 27.3752 69 31.6664 69 36C69 40.3336 68.1464 44.6248 66.488 48.6286C64.8296 52.6323 62.3989 56.2702 59.3345 59.3345C56.2702 62.3989 52.6323 64.8296 48.6286 66.488C44.6248 68.1464 40.3336 69 36 69" stroke-width="6" stroke="#D4FF3A"/>
+</g>
+<defs>
+<clipPath id="clip0_0_4">
+<rect width="72" height="72" fill="white"/>
+</clipPath>
+</defs>
+</svg>

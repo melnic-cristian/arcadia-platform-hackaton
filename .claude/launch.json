@@ -1,0 +1,12 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "fan-web",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": ["--prefix", "apps/fan", "run", "web", "--", "--strictPort"],
+      "port": 5173,
+      "env": { "VITE_API_URL": "http://localhost:3001/api" }
+    }
+  ]
+}

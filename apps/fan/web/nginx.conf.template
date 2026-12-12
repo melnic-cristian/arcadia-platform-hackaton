@@ -1,0 +1,16 @@
+server {
+  listen ${PORT};
+  listen [::]:${PORT};
+  root /usr/share/nginx/html;
+
+  # Hashed bundles and fonts never change: cache them for a year. index.html is always fresh.
+  location /assets/ { add_header Cache-Control "public, max-age=31536000, immutable"; try_files $uri =404; }
+  location ~* \.ttf$ { add_header Cache-Control "public, max-age=31536000, immutable"; try_files $uri =404; }
+  location = /index.html { add_header Cache-Control "no-cache"; }
+
+  # Every app route (/events/…, /tickets/…) is the single-page app.
+  location / { try_files $uri /index.html; }
+
+  gzip on;
+  gzip_types text/css application/javascript application/json image/svg+xml;
+}

@@ -8,7 +8,6 @@
     "android": "react-native run-android",
     "web": "vite --config web/vite.config.mts",
     "build:web": "vite build --config web/vite.config.mts",
-    "serve:web": "serve -s web/dist -l ${PORT:-4173}",
     "typecheck": "tsc --noEmit",
     "fonts": "react-native-asset",
     "lint": "eslint ."
@@ -50,7 +49,6 @@
     "eslint": "^8.19.0",
     "prettier": "2.8.8",
     "react-native-asset": "^2.3.0",
-    "serve": "^14.2.8",
     "typescript": "^6.0.3",
     "vite": "^8.4.2"
   },

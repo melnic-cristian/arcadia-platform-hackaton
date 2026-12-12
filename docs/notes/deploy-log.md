@@ -9,6 +9,8 @@
 | 12 Dec 2026 12:10 | 0c8c2cf | Artist module: migration 051, seed `artist@1` | Smoke passed incl. /artist/me, /artist/home, /artist/calendar |
 | 12 Dec 2026 12:30 | f0482bd | Footage module: migration 060, seed `footage@1`. Created bucket `arcadia-media` and private service `face` (`railway up services/face --path-as-root -s face --ci`); bucket, face URL and shared key set as variables on `api` and `face` | Smoke passed incl. /artist/footage, /fan/footage. `FACE_THRESHOLD` not set: scanning is off |
 | 12 Dec 2026 12:50 | cf32326 + face fix | `api`: media delete route. `face`: storage client option removed (boto3 1.35 rejected it) | `scripts/smoke/flows.mjs` on production: all passed (Flows 1, 2, 3, 5 plumbing, 6, 7), demo reset after |
+| 12 Dec 2026 13:45 | 93f599e | API: orders with several ticket types, `Loyalty.nextPerks`, footage `newCount` + `POST /fan/footage/seen` (migration 061) | Deploy complete; flows passed locally |
+| 12 Dec 2026 13:46 | (uncommitted Dockerfile) | New service `web-fan`: Fan web (Vite build served by nginx), domain `web-fan-production.up.railway.app` | `/`, deep routes and fonts answer 200; bundle points at the production API |
 
 ## How to deploy the API
 

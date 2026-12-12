@@ -2,6 +2,9 @@ apply plugin: "com.android.application"
 apply plugin: "org.jetbrains.kotlin.android"
 apply plugin: "com.facebook.react"
 
+// API_URL from apps/fan/.env (react-native-config); without it the app uses the production API.
+apply from: project(':react-native-config').projectDir.getPath() + "/dotenv.gradle"
+
 /**
  * This is the configuration block to customize your React Native Android app.
  * By default you don't need to apply any configuration, just uncomment the lines you need.
@@ -79,11 +82,13 @@ android {
 
     namespace "com.arcadiafan"
     defaultConfig {
-        applicationId "com.arcadiafan"
+        applicationId "ro.arcadiasound.fan"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
         versionCode 1
         versionName "1.0"
+        // react-native-config reads BuildConfig from the Kotlin namespace, which differs from the application id.
+        resValue "string", "build_config_package", "com.arcadiafan"
     }
     signingConfigs {
         debug {

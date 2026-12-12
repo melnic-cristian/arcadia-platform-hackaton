@@ -19,9 +19,9 @@ const duration = (s: number | null): string | null => (s == null ? null : `${Mat
 // ---------------------------------------------------------------- fan
 
 async function fanState(userId: string) {
-  const u = await db.one<{ footage_opt_in: boolean; refs: number }>(
-    `select footage_opt_in, (select count(distinct r.source_key)::int from face_references r where r.user_id = u.id) as refs from users u where u.id = $1`, [userId]);
-  return { optIn: Boolean(u?.footage_opt_in), refs: u?.refs ?? 0 };
+  const u = await db.one<{ footage_opt_in: boolean; face_photo_key: string | null; refs: number }>(
+    `select footage_opt_in, face_photo_key, (select count(distinct r.source_key)::int from face_references r where r.user_id = u.id) as refs from users u where u.id = $1`, [userId]);
+  return { optIn: Boolean(u?.footage_opt_in), refs: u?.refs ?? 0, photoKey: u?.face_photo_key ?? null };
 }
 
 /** Everything we hold about a fan's face: references, matches, cut clips and the selfies themselves. */
@@ -133,6 +133,7 @@ export async function fanFootage(user: AuthUser): Promise<footage.FanFootage> {
   shows.sort((a, b) => b.date.localeCompare(a.date));
   return {
     optIn: state.optIn, enrolled: state.refs > 0, available: available(),
+    facePhotoUrl: state.optIn && state.photoKey ? await signedGet(state.photoKey) : null,
     shows: await Promise.all(shows.map(async (s) => ({
       showId: s.id, label: s.label, date: s.date, newCount: rows.filter((r) => r.show_id === s.id && !r.seen_at).length,
       items: await Promise.all(rows.filter((r) => r.show_id === s.id).map(async (r): Promise<footage.FootageItem> => ({

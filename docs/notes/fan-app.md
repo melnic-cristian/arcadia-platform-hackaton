@@ -50,6 +50,9 @@ The web build has its own desktop screens (`apps/fan/fan-web/src/desktop/`) for 
 Sign up / onboarding (brand panel on the left). Other routes show the phone layout in a 720 px column beside the
 sidebar. Native apps keep the phone layout on every size. Below ~1300 px the right rail moves under the main column.
 
+The native and narrow-web Welcome and Log in screens show a compact slideshow using the same five photos as the
+desktop auth panel. The photos are bundled with each app from `apps/fan/shared/assets/auth/`.
+
 Decided with the team: tiers stay Fan 0 / Silver 200 / Gold 500 (the design shows Platinum 1000 and Silver 250);
 points history added to `GET /fan/loyalty` (`tiers`, `history`, with a "Starting points" line for the sign-up bonus);
 "Continue as demo fan" is not built (no password in the web bundle).

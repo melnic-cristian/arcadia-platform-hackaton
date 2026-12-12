@@ -7,7 +7,8 @@
       "@ui/*": ["./../../../packages/ui/src/*"],
       "@shared/*": ["./../shared/*"],
       "zod": ["./node_modules/zod"],
-      "react": ["./node_modules/@types/react"]
+      "react": ["./node_modules/@types/react"],
+      "react-native": ["./node_modules/react-native/types_generated/index.d.ts"]
     },
     "types": ["react-native", "vite/client"],
     "lib": ["ES2023", "DOM"]

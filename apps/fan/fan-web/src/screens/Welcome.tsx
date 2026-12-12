@@ -1,25 +1,23 @@
-import { useNavigation } from '@react-navigation/native';
+import { useIsFocused, useNavigation } from '@react-navigation/native';
 import React from 'react';
 import { StyleSheet, View } from 'react-native';
-import { colors, radius } from '@ui/tokens';
+import { CompactAuthSlides } from '@shared/CompactAuthSlides';
 import { useLayout } from '../lib/layout';
+import { authSlideImages } from '../ui/authSlideImages';
 import { Button } from '../ui/Button';
 import { Screen } from '../ui/Screen';
 import { Text } from '../ui/Text';
 
 export function WelcomeScreen() {
   const nav = useNavigation();
+  const isFocused = useIsFocused();
   const { isDesktop } = useLayout();
   return (
     <Screen auth split footer={<>
       <Button label="Create account" onPress={() => nav.navigate('SignUp')} />
       <Button label="Log in" kind="secondary" onPress={() => nav.navigate('Login')} />
     </>}>
-      {!isDesktop ? (
-        <View style={s.hero} accessibilityElementsHidden>
-          <Text variant="display" tone="accent" align="center">ARCADIA{'\n'}SOUND</Text>
-        </View>
-      ) : null}
+      {!isDesktop ? <CompactAuthSlides active={isFocused} images={authSlideImages} /> : null}
       <View style={s.copy}>
         <Text variant="overline" tone="accent">Arcadia Sound</Text>
         <Text variant="display">Every show. One app.</Text>
@@ -30,6 +28,5 @@ export function WelcomeScreen() {
 }
 
 const s = StyleSheet.create({
-  hero: { height: 400, maxHeight: 400, borderRadius: radius.hero, backgroundColor: colors.bgSurface2, alignItems: 'center', justifyContent: 'center' },
   copy: { gap: 10 },
 });

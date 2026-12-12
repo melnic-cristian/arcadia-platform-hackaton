@@ -1,9 +1,9 @@
 # Fan app · sign-in slideshow images
 
-Five images for the left panel of Welcome / Log in / Sign up on desktop (`apps/fan/fan-web/src/desktop/AuthSlides.tsx`).
+Five images for the desktop auth panel and the compact slideshow on the native and narrow-web Welcome and Log in screens.
 
-**Export:** 1600 × 1200 px (4:3), WebP or JPG, saved as `apps/fan/fan-web/src/assets/auth/slide-<key>.webp`.
-The bottom third sits under a dark gradient, so the subject can sit anywhere in the upper two thirds.
+**Export:** 4:3 JPG, saved as `apps/fan/shared/assets/auth/slide-<key>.jpg`. Keep the subject near the center
+for the wider mobile crop. Store full-size originals in the ignored `originals/` folder.
 
 The prompts describe a mood, not objects: specific props (QR codes, wristbands, glowing UI) are what makes generated
 images look fake. Stock photos of real concerts work just as well.
@@ -24,5 +24,5 @@ images look fake. Stock photos of real concerts work just as well.
 | `loyalty` | Perks that grow with you | Fans at the front row against the barrier, close to the stage, lit by the stage lights. |
 | `artists` | Never miss an artist you love | A musician on stage seen from behind, the crowd in front blurred, stage lights in the distance. |
 
-When the images are ready, put them in `src/assets/auth/` and import them into the `SLIDES` list in `AuthSlides.tsx`.
-Until then each slide shows a placeholder.
+Slide order and copy live in `apps/fan/shared/auth-slides.ts`. Both apps' `src/ui/authSlideImages.ts` files point to
+the same images; Metro uses static `require()` calls, while Vite imports them as URLs.

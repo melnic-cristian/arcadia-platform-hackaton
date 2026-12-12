@@ -1,10 +1,12 @@
-import { useNavigation } from '@react-navigation/native';
+import { useIsFocused, useNavigation } from '@react-navigation/native';
 import React, { useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { colors } from '@ui/tokens';
+import { CompactAuthSlides } from '@shared/CompactAuthSlides';
 import { useLayout } from '../lib/layout';
 import { useSession } from '../lib/session';
 import { AppBar } from '../ui/AppBar';
+import { authSlideImages } from '../ui/authSlideImages';
 import { Button } from '../ui/Button';
 import { Input } from '../ui/Input';
 import { Screen } from '../ui/Screen';
@@ -13,6 +15,7 @@ import { Text } from '../ui/Text';
 
 export function LoginScreen() {
   const nav = useNavigation();
+  const isFocused = useIsFocused();
   const { signIn } = useSession();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -41,7 +44,10 @@ export function LoginScreen() {
     }>
       {isDesktop ? (
         <View style={s.titles}><Text variant="h1">Log in</Text><Text variant="small" tone="muted">Welcome back. Your tickets are waiting.</Text></View>
-      ) : <AppBar title="Welcome back" />}
+      ) : <>
+        <AppBar title="Welcome back" />
+        <CompactAuthSlides active={isFocused} images={authSlideImages} />
+      </>}
       <Input label="Email" placeholder="you@example.com" value={email} onChangeText={setEmail} autoCapitalize="none" autoComplete="email" keyboardType="email-address" textContentType="emailAddress" returnKeyType="next" />
       <Input label="Password" value={password} onChangeText={setPassword} secureTextEntry autoComplete="password" textContentType="password" returnKeyType="go" onSubmitEditing={submit} error={error} />
       <Button label="Log in" onPress={submit} loading={busy} />

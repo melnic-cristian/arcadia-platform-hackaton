@@ -7,6 +7,7 @@ import { AppBar } from '../ui/AppBar';
 import { Button } from '../ui/Button';
 import { Input } from '../ui/Input';
 import { Screen } from '../ui/Screen';
+import { SocialAuth } from '../ui/SocialAuth';
 import { Text } from '../ui/Text';
 
 export function LoginScreen() {
@@ -40,6 +41,7 @@ export function LoginScreen() {
       <Input label="Email" placeholder="you@example.com" value={email} onChangeText={setEmail} autoCapitalize="none" autoComplete="email" keyboardType="email-address" textContentType="emailAddress" returnKeyType="next" />
       <Input label="Password" value={password} onChangeText={setPassword} secureTextEntry autoComplete="password" textContentType="password" returnKeyType="go" onSubmitEditing={submit} error={error} />
       <Button label="Log in" onPress={submit} loading={busy} />
+      <SocialAuth mode="login" dividerLabel="or" />
       <View style={s.divider}><View style={s.line} /><Text variant="caption" tone="subtle">Demo accounts</Text><View style={s.line} /></View>
       <Text variant="caption" tone="subtle" align="center">Use the demo fan account from your team, or create a new one.</Text>
     </Screen>

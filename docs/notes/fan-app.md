@@ -66,4 +66,5 @@ points history added to `GET /fan/loyalty` (`tiers`, `history`, with a "Starting
 | Moments: song name, time of day | Footage has no song or time | Caption is the show and date; inline `<video>` player, Download, Share (copies link), Not me |
 | Profile: "Fan since", City alerts, Language, Payment methods, Download data, E-mail & password | Not in the API | Not shown; Your city, Push toggle, Following, Face matching, e-mail (read-only), Edit first name |
 | Log in: Forgot password | No reset flow | Not shown |
+| Log in / Sign up: Continue with Apple, Continue with Google (not in Figma; added on request) | No social login in the API | Placeholder buttons (`ui/SocialAuth.tsx`); tapping does nothing yet |
 | Search bar | No search endpoint | Searches the shows and artists already loaded |

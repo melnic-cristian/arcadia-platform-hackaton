@@ -7,7 +7,8 @@
     "start": "node dist/apps/api/src/main.js",
     "dev": "tsc -p tsconfig.json && node --env-file-if-exists=.env dist/apps/api/src/main.js",
     "typecheck": "tsc -p tsconfig.json --noEmit && tsc -p tsconfig.client.json --noEmit",
-    "test": "tsc -p tsconfig.json && node --test dist/apps/api/test/"
+    "test": "tsc -p tsconfig.json && node --test dist/apps/api/test/",
+    "scout:repoint": "tsc -p tsconfig.json && node --env-file-if-exists=.env dist/apps/api/src/scout/repoint.js"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.20.0",

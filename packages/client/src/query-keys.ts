@@ -46,4 +46,17 @@ export const qk = {
     artist: (id: string) => ['fan', 'artist', id] as const,
     loyalty: ['fan', 'loyalty'] as const,
   },
+  scout: {
+    all: ['scout'] as const,
+    discover: (q?: F) => ['scout', 'discover', q ?? {}] as const,
+    prospect: (id: string) => ['scout', 'prospect', id] as const,
+    compare: (ids: string[]) => ['scout', 'compare', [...ids].sort()] as const,
+    search: (q: string) => ['scout', 'search', q] as const,
+    watchlist: (period: string) => ['scout', 'watchlist', period] as const,
+    disco: (spikeId: string) => ['scout', 'disco', spikeId] as const,
+    pipeline: ['scout', 'pipeline'] as const,
+    card: (id: string) => ['scout', 'card', id] as const,
+    signed: ['scout', 'signed'] as const,
+    providers: ['scout', 'providers'] as const,
+  },
 };

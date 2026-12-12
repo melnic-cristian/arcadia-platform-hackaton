@@ -3,3 +3,4 @@ export * as auth from './auth';
 export * as sync from './sync';
 export * as management from './management';
 export * as fan from './fan';
+export * as scout from './scout';

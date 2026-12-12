@@ -121,7 +121,7 @@ export async function fanFootage(user: AuthUser): Promise<footage.FanFootage> {
   const state = await fanState(user.id);
   const rows = state.optIn
     ? await db.query(
-      `select m.media_id, m.t_start, m.t_end, m.thumb_key, m.clip_key, m.created_at, em.kind, em.title, em.storage_key, em.thumb_key as media_thumb, coalesce(em.event_id, em.past_show_id) as show_id
+      `select m.media_id, m.t_start, m.t_end, m.thumb_key, m.clip_key, m.created_at, m.seen_at, em.kind, em.title, em.storage_key, em.thumb_key as media_thumb, coalesce(em.event_id, em.past_show_id) as show_id
        from footage_matches m join event_media em on em.id = m.media_id
        where m.user_id = $1 and not m.hidden and coalesce(em.event_id, em.past_show_id) in (${FAN_SHOWS}) order by m.created_at desc, m.t_start`, [user.id])
     : [];
@@ -130,15 +130,24 @@ export async function fanFootage(user: AuthUser): Promise<footage.FanFootage> {
   return {
     optIn: state.optIn, enrolled: state.refs > 0, available: available(),
     shows: await Promise.all(shows.map(async (s) => ({
-      showId: s.id, label: s.label, date: s.date,
+      showId: s.id, label: s.label, date: s.date, newCount: rows.filter((r) => r.show_id === s.id && !r.seen_at).length,
       items: await Promise.all(rows.filter((r) => r.show_id === s.id).map(async (r): Promise<footage.FootageItem> => ({
         mediaId: r.media_id, kind: r.kind, title: r.title, tStart: Number(r.t_start), tEnd: Number(r.t_end),
         thumbUrl: await signedGet(r.thumb_key ?? r.media_thumb ?? (r.kind === 'photo' ? r.storage_key : null)),
         // A video match is the cut clip, never the whole recording.
-        url: await signedGet(r.kind === 'video' ? r.clip_key : r.storage_key), aiMatched: true, matchedAt: r.created_at.toISOString(),
+        url: await signedGet(r.kind === 'video' ? r.clip_key : r.storage_key), aiMatched: true, matchedAt: r.created_at.toISOString(), seen: Boolean(r.seen_at),
       }))),
     }))),
   };
+}
+
+/** The fan opened a show's moments: they are no longer "new". */
+export async function markSeen(user: AuthUser, raw: unknown): Promise<{ ok: true }> {
+  const b = parse(footage.SeenBody, raw);
+  await db.exec(
+    `update footage_matches m set seen_at = now() from event_media em
+     where em.id = m.media_id and m.user_id = $1 and m.seen_at is null and coalesce(em.event_id, em.past_show_id) = $2`, [user.id, b.showId]);
+  return { ok: true };
 }
 
 /** "Not you? Remove this moment": the match is hidden for good and its cut clip deleted. */

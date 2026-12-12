@@ -40,9 +40,19 @@ export const FanHome = z.object({
 });
 export type FanHome = z.infer<typeof FanHome>;
 
+/** Several ticket types in one order. Use either `lines` or `ticketType` + `qty`. */
+export const OrderLine = z.strictObject({ ticketType: z.string().min(1).max(40), qty: z.number().int().min(1).max(8) });
+export type OrderLine = z.infer<typeof OrderLine>;
+const oneForm = (b: { lines?: OrderLine[]; ticketType?: string; qty?: number }, ctx: z.RefinementCtx) => {
+  const hasLines = Boolean(b.lines?.length);
+  if (hasLines === Boolean(b.ticketType || b.qty)) ctx.addIssue({ code: 'custom', message: 'Send either lines, or ticketType and qty' });
+  else if (!hasLines && !(b.ticketType && b.qty)) ctx.addIssue({ code: 'custom', message: 'Send ticketType and qty' });
+  else if (hasLines && b.lines!.reduce((s, l) => s + l.qty, 0) > 8) ctx.addIssue({ code: 'custom', message: 'At most 8 tickets per order' });
+};
 export const QuoteBody = z.strictObject({
-  eventId: z.guid(), ticketType: z.string().min(1).max(40), qty: z.number().int().min(1).max(8), addonIds: z.array(z.string().max(40)).max(10).default([]), offerId: z.guid().optional(),
-});
+  eventId: z.guid(), ticketType: z.string().min(1).max(40).optional(), qty: z.number().int().min(1).max(8).optional(), lines: z.array(OrderLine).max(6).optional(),
+  addonIds: z.array(z.string().max(40)).max(10).default([]), offerId: z.guid().optional(),
+}).superRefine(oneForm);
 export type QuoteBody = z.infer<typeof QuoteBody>;
 export const Quote = z.object({
   lines: z.array(z.object({ label: z.string(), amount: z.number(), amountLabel: z.string(), strong: z.boolean() })), total: z.number(), totalLabel: z.string(), pointsToEarn: z.number(),
@@ -50,14 +60,16 @@ export const Quote = z.object({
 export type Quote = z.infer<typeof Quote>;
 
 export const OrderBody = z.strictObject({
-  eventId: z.guid(), ticketType: z.string().min(1).max(40), qty: z.number().int().min(1).max(8), addonIds: z.array(z.string().max(40)).max(10).default([]),
+  eventId: z.guid(), ticketType: z.string().min(1).max(40).optional(), qty: z.number().int().min(1).max(8).optional(), lines: z.array(OrderLine).max(6).optional(),
+  addonIds: z.array(z.string().max(40)).max(10).default([]),
   payMethod: z.enum(['apple', 'google', 'saved', 'new']),
-});
+}).superRefine(oneForm);
 export type OrderBody = z.infer<typeof OrderBody>;
 export const ClaimBody = z.strictObject({ qty: z.number().int().min(1).max(8), ticketType: z.string().min(1).max(40).optional(), addonIds: z.array(z.string().max(40)).max(10).optional() });
 export type ClaimBody = z.infer<typeof ClaimBody>;
 export const OrderResult = z.object({
-  orderId: z.string(), eventId: z.string(), ticketIds: z.array(z.string()), totalLei: z.number(), totalLabel: z.string(), pointsEarned: z.number(), tier: Tier, points: z.number(),
+  /** The first order row; an order with several ticket types is stored as one row per type. */
+  orderId: z.string(), orderIds: z.array(z.string()), eventId: z.string(), ticketIds: z.array(z.string()), totalLei: z.number(), totalLabel: z.string(), pointsEarned: z.number(), tier: Tier, points: z.number(),
 });
 export type OrderResult = z.infer<typeof OrderResult>;
 
@@ -102,6 +114,8 @@ export type FanArtistProfile = z.infer<typeof FanArtistProfile>;
 
 export const Loyalty = z.object({
   tier: Tier, points: z.number(), toNext: z.number().nullable(), nextTier: z.string().nullable(), perks: z.array(z.string()),
+  /** What the next tier adds, shown locked. Empty at Gold. */
+  nextPerks: z.array(z.string()),
   howToEarn: z.array(z.object({ label: z.string(), points: z.number() })),
 });
 export type Loyalty = z.infer<typeof Loyalty>;

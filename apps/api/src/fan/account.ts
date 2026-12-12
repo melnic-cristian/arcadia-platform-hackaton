@@ -163,6 +163,7 @@ export async function loyalty(user: AuthUser): Promise<fan.Loyalty> {
   const next = tier === 'Gold' ? null : tier === 'Silver' ? { name: 'Gold', at: 500 } : { name: 'Silver', at: 200 };
   return {
     tier, points: u.loyalty_points, toNext: next ? next.at - u.loyalty_points : null, nextTier: next?.name ?? null, perks: PERKS[tier],
+    nextPerks: next ? PERKS[next.name].filter((x) => !x.startsWith('Everything in')) : [],
     howToEarn: [{ label: 'Each show you go to', points: 100 }, { label: 'An order with an add-on', points: 20 }, { label: 'Claiming an offer with a bonus', points: 20 }],
   };
 }

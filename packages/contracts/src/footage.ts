@@ -6,17 +6,19 @@ export const ConsentBody = z.strictObject({ optIn: z.boolean() });
 export type ConsentBody = z.infer<typeof ConsentBody>;
 export const FaceBody = z.strictObject({ imageBase64: z.string().min(100) });
 export type FaceBody = z.infer<typeof FaceBody>;
+export const SeenBody = z.strictObject({ showId: z.guid() });
+export type SeenBody = z.infer<typeof SeenBody>;
 export const FaceResult = z.object({ enrolled: z.boolean(), problem: z.string().nullable(), references: z.number() });
 export type FaceResult = z.infer<typeof FaceResult>;
 
 export const FootageItem = z.object({
   mediaId: z.guid(), kind: z.enum(['photo', 'video']), title: z.string().nullable(), tStart: z.number(), tEnd: z.number(),
-  thumbUrl: z.string().nullable(), url: z.string().nullable(), aiMatched: z.literal(true), matchedAt: z.string(),
+  thumbUrl: z.string().nullable(), url: z.string().nullable(), aiMatched: z.literal(true), matchedAt: z.string(), seen: z.boolean(),
 });
 export type FootageItem = z.infer<typeof FootageItem>;
 export const FanFootage = z.object({
   optIn: z.boolean(), enrolled: z.boolean(), available: z.boolean(),
-  shows: z.array(z.object({ showId: z.guid(), label: z.string(), date: z.string(), items: z.array(FootageItem) })),
+  shows: z.array(z.object({ showId: z.guid(), label: z.string(), date: z.string(), items: z.array(FootageItem), newCount: z.number() })),
 });
 export type FanFootage = z.infer<typeof FanFootage>;
 

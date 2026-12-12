@@ -8,6 +8,7 @@ export const footageApi = (api: ApiClient) => ({
   addFace: (imageBase64: string) => api.post<f.FaceResult>('/fan/footage/face', { imageBase64 }),
   deleteFace: () => api.del<{ ok: true }>('/fan/footage/face'),
   mine: () => api.get<f.FanFootage>('/fan/footage'),
+  markSeen: (showId: string) => api.post<{ ok: true }>('/fan/footage/seen', { showId }),
   hide: (mediaId: string) => api.post<{ ok: true }>(`/fan/footage/${mediaId}/hide`),
   // Management
   shows: () => api.get<{ showId: string; label: string; date: string; media: number }[]>('/management/shows'),

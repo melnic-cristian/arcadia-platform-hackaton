@@ -10,6 +10,7 @@ export class FootageController {
   @Roles('fan') @Post('fan/footage/face') @HttpCode(200) addFace(@CurrentUser() u: AuthUser, @Body() body: unknown) { return footage.addFace(u, body); }
   @Roles('fan') @Delete('fan/footage/face') deleteFace(@CurrentUser() u: AuthUser) { return footage.deleteFace(u); }
   @Roles('fan') @Get('fan/footage') mine(@CurrentUser() u: AuthUser) { return footage.fanFootage(u); }
+  @Roles('fan') @Post('fan/footage/seen') @HttpCode(200) seen(@CurrentUser() u: AuthUser, @Body() body: unknown) { return footage.markSeen(u, body); }
   @Roles('fan') @Post('fan/footage/:mediaId/hide') @HttpCode(200) hide(@CurrentUser() u: AuthUser, @Param('mediaId') id: string) { return footage.hide(u, parseId(id)); }
 
   @Roles('manager') @Post('management/media/upload-url') @HttpCode(200) uploadUrl(@Body() body: unknown) { return footage.uploadUrl(body); }

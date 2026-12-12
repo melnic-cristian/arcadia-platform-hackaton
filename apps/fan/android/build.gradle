@@ -1,0 +1,32 @@
+buildscript {
+    ext {
+        buildToolsVersion = "37.0.0"
+        minSdkVersion = 24
+        compileSdkVersion = 37
+        targetSdkVersion = 37
+        ndkVersion = "28.2.13676358"
+        kotlinVersion = "2.3.21"
+    }
+    repositories {
+        google()
+        mavenCentral()
+    }
+    dependencies {
+        classpath("com.android.tools.build:gradle")
+        classpath("com.facebook.react:react-native-gradle-plugin")
+        classpath("org.jetbrains.kotlin:kotlin-gradle-plugin")
+    }
+}
+
+apply plugin: "com.facebook.react.rootproject"
+
+// Some libraries pin an older compileSdk (react-native-image-picker: 35), but RN 0.89's fbjni needs 36+.
+// Compile every Android library against the app's SDK; their minSdk and targetSdk are left alone.
+subprojects { sub ->
+    def bump = {
+        if (sub.hasProperty("android") && sub.plugins.hasPlugin("com.android.library")) {
+            sub.android.compileSdkVersion rootProject.ext.compileSdkVersion
+        }
+    }
+    if (sub.state.executed) bump() else sub.afterEvaluate { bump() }
+}

@@ -1,0 +1,18 @@
+{
+  "compilerOptions": {
+    "target": "ES2023",
+    "module": "node16",
+    "moduleResolution": "node16",
+    "strict": true,
+    "esModuleInterop": true,
+    "experimentalDecorators": true,
+    "emitDecoratorMetadata": true,
+    "skipLibCheck": true,
+    "sourceMap": true,
+    "outDir": "dist",
+    "rootDir": "../..",
+    "types": ["node"],
+    "paths": { "zod": ["./node_modules/zod"] }
+  },
+  "include": ["src", "seed", "test", "../../packages/contracts/src"]
+}

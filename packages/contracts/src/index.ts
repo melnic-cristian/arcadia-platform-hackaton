@@ -1,3 +1,4 @@
 export * as common from './common';
 export * as auth from './auth';
 export * as sync from './sync';
+export * as management from './management';

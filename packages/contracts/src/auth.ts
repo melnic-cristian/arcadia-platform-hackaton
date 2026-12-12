@@ -14,7 +14,7 @@ export const RegisterBody = z.strictObject({
   email: z.string().email().max(255),
   password: z.string().min(8).max(200).regex(/\d/, 'Password needs at least one number'),
   city: z.string().trim().min(1).max(60).optional(),
-  followArtistIds: z.array(z.string().uuid()).max(20).optional(),
+  followArtistIds: z.array(z.guid()).max(20).optional(),
 });
 export type RegisterBody = z.infer<typeof RegisterBody>;
 
@@ -26,11 +26,11 @@ export const UpdateMeBody = z.strictObject({
 export type UpdateMeBody = z.infer<typeof UpdateMeBody>;
 
 export const SessionUser = z.object({
-  id: z.string().uuid(),
+  id: z.guid(),
   email: z.string(),
   role: Role,
   displayName: z.string(),
-  artistId: z.string().uuid().nullable(),
+  artistId: z.guid().nullable(),
   tier: Tier.nullable(),
   points: z.number().int().nullable(),
   city: z.string().nullable(),

@@ -10,7 +10,7 @@ export function parse<S extends z.ZodType>(schema: S, data: unknown): z.infer<S>
   throw new BadRequestException(`${where}${first.message}`);
 }
 
-export const Uuid = z.string().uuid();
+export const Uuid = z.guid();
 export function parseId(id: unknown): string {
   return parse(Uuid, id);
 }

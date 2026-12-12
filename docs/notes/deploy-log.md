@@ -11,6 +11,9 @@
 | 12 Dec 2026 12:50 | cf32326 + face fix | `api`: media delete route. `face`: storage client option removed (boto3 1.35 rejected it) | `scripts/smoke/flows.mjs` on production: all passed (Flows 1, 2, 3, 5 plumbing, 6, 7), demo reset after |
 | 12 Dec 2026 13:45 | 93f599e | API: orders with several ticket types, `Loyalty.nextPerks`, footage `newCount` + `POST /fan/footage/seen` (migration 061) | Deploy complete; flows passed locally |
 | 12 Dec 2026 13:46 | (uncommitted Dockerfile) | New service `web-fan`: Fan web (Vite build served by nginx), domain `web-fan-production.up.railway.app` | `/`, deep routes and fonts answer 200; bundle points at the production API |
+| 12 Dec 2026 20:05 | f0d516c | `web-fan`, `management-web`, `artist-web`: sign-in background, slideshow, artist and event photos (Dockerfiles copy `packages/ui`) | Deploy complete; photos in the bundles answer 200 |
+| 12 Dec 2026 21:05 | 6ac2c7f | `face`: the face session's scanner (SFace → AuraFace cascade); variables `FACE_MODEL=sface+auraface`, `FACE_THRESHOLD=0.382`, `FACE_PREFILTER=0.25`. `api`: footage fixes, Resend removed. `management-web`: Footage tab | Deploy complete; `GET /fan/footage` says available; Footage tab in the bundle |
+| 12 Dec 2026 21:20 | eec163c | `api`: `S3_ADDRESSING=path` (the bucket answers CORS only on path-style addresses; browser uploads from the Footage tab need it) | Deploy complete |
 
 ## How to deploy the API
 

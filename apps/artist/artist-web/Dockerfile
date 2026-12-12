@@ -4,6 +4,7 @@ WORKDIR /repo
 COPY packages/config ./packages/config
 COPY packages/contracts ./packages/contracts
 COPY packages/client ./packages/client
+COPY packages/ui ./packages/ui
 COPY apps/artist/shared ./apps/artist/shared
 COPY apps/artist/artist-web/package.json apps/artist/artist-web/package-lock.json ./apps/artist/artist-web/
 WORKDIR /repo/apps/artist/artist-web

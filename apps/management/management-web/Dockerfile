@@ -4,6 +4,7 @@ WORKDIR /repo
 COPY packages/config ./packages/config
 COPY packages/contracts ./packages/contracts
 COPY packages/client ./packages/client
+COPY packages/ui ./packages/ui
 COPY apps/management/shared ./apps/management/shared
 COPY apps/management/management-web/package.json apps/management/management-web/package-lock.json ./apps/management/management-web/
 WORKDIR /repo/apps/management/management-web

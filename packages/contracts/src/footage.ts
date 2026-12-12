@@ -18,6 +18,8 @@ export const FootageItem = z.object({
 export type FootageItem = z.infer<typeof FootageItem>;
 export const FanFootage = z.object({
   optIn: z.boolean(), enrolled: z.boolean(), available: z.boolean(),
+  /** The fan's newest accepted selfie (the reference photo), signed for a short time; null when there is none. */
+  facePhotoUrl: z.string().nullable(),
   shows: z.array(z.object({ showId: z.guid(), label: z.string(), date: z.string(), items: z.array(FootageItem), newCount: z.number() })),
 });
 export type FanFootage = z.infer<typeof FanFootage>;

@@ -1,5 +1,6 @@
 import { useNavigation } from '@react-navigation/native';
-import { useQueryClient } from '@tanstack/react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { qk } from '@client/query-keys';
 import React, { useState } from 'react';
 import { Image, StyleSheet, View } from 'react-native';
 import { colors } from '@ui/tokens';
@@ -24,9 +25,12 @@ const BULLETS: [IconName, string][] = [
 export function PhotoOptInScreen() {
   const nav = useNavigation();
   const qc = useQueryClient();
-  const { onboarding, finishOnboarding, refreshUser } = useSession();
-  const [agree, setAgree] = useState(false);
+  const { user, onboarding, finishOnboarding, refreshUser } = useSession();
+  // Replacing a photo: the fan already agreed, and the current one is shown until a new one is taken.
+  const current = useQuery({ queryKey: qk.footage.mine, queryFn: api.footage.mine, enabled: Boolean(user?.hasFacePhoto) });
+  const [agree, setAgree] = useState(Boolean(user?.footageOptIn));
   const [photo, setPhoto] = useState<string | null>(null);
+  const shown = photo ?? current.data?.facePhotoUrl ?? null;
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState<{ text: string; ok: boolean } | null>(null);
 
@@ -61,14 +65,14 @@ export function PhotoOptInScreen() {
   const enrolled = message?.ok;
   return (
     <Screen nav={onboarding ? undefined : 'Profile'} footer={<>
-      {enrolled ? <Button label={onboarding ? 'Go to the app' : 'Done'} onPress={done} /> : <Button label={photo ? 'Try another photo' : 'Take a selfie'} onPress={take} loading={busy} />}
+      {enrolled ? <Button label={onboarding ? 'Go to the app' : 'Done'} onPress={done} /> : <Button label={photo ? 'Try another photo' : current.data?.facePhotoUrl ? 'Replace photo' : 'Take a selfie'} onPress={take} loading={busy} />}
       {!enrolled ? <Button label={onboarding ? 'Skip for now' : 'Cancel'} kind="ghost" onPress={done} /> : null}
     </>}>
       <AppBar title="Find yourself in every show" subtitle={onboarding ? 'Step 3 of 3 · optional' : null} onBack={onboarding ? () => nav.goBack() : undefined} />
       <Text variant="body" tone="muted">Add a photo of your face and we will send you every photo and clip you appear in after each show.</Text>
       <View style={s.avatarRow}>
         <View style={s.avatar}>
-          {photo ? <Image source={{ uri: photo }} style={s.img} accessibilityLabel="Your photo" /> : <Text variant="micro" tone="subtle">Your photo</Text>}
+          {shown ? <Image source={{ uri: shown }} style={s.img} accessibilityLabel="Your photo" /> : <Text variant="micro" tone="subtle">Your photo</Text>}
         </View>
       </View>
       {BULLETS.map(([icon, text]) => (

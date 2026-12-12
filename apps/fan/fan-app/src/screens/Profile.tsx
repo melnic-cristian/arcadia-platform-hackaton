@@ -3,6 +3,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import React from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { qk } from '@client/query-keys';
+import { colors } from '@ui/tokens';
 import { api } from '../lib/api';
 import { initials, plural } from '@shared/format';
 import { useSession } from '../lib/session';
@@ -25,6 +26,8 @@ export function ProfileScreen() {
   const loyalty = useQuery({ queryKey: qk.fan.loyalty, queryFn: api.fan.loyalty });
   const artists = useQuery({ queryKey: qk.fan.artists, queryFn: api.fan.artists });
   const events = useQuery({ queryKey: qk.fan.events({}), queryFn: () => api.fan.events({}) });
+  // The reference selfie for face matching: shown as the profile picture, tap to replace it.
+  const footage = useQuery({ queryKey: qk.footage.mine, queryFn: api.footage.mine, enabled: Boolean(user?.hasFacePhoto) });
   const update = useMutation({
     mutationFn: api.updateMe,
     onSuccess: (u) => {
@@ -42,7 +45,10 @@ export function ProfileScreen() {
       <Pressable accessibilityRole="button" onPress={() => void signOut()} style={s.logout}><Text variant="smallStrong" tone="muted" align="center">Log out</Text></Pressable>
     }>
       <View style={s.header}>
-        <Tile label={initials(user.displayName)} round={64} />
+        <Pressable accessibilityRole="button" accessibilityLabel={footage.data?.facePhotoUrl ? 'Change your photo' : 'Add your photo'} onPress={() => nav.navigate('PhotoOptIn')} style={s.avatar}>
+          <Tile label={initials(user.displayName)} round={64} image={footage.data?.facePhotoUrl ?? null} />
+          <View style={s.edit}><Text variant="micro">{footage.data?.facePhotoUrl ? 'Edit' : 'Add'}</Text></View>
+        </Pressable>
         <View style={s.flex}>
           <Text variant="h2">{user.displayName}</Text>
           <Text variant="small" tone="muted">{[user.tier ? `${user.tier} fan` : null, user.city].filter(Boolean).join(' · ')}</Text>
@@ -72,6 +78,8 @@ export function ProfileScreen() {
 const s = StyleSheet.create({
   flex: { flex: 1 },
   header: { flexDirection: 'row', alignItems: 'center', gap: 14 },
+  avatar: { width: 64, height: 64 },
+  edit: { position: 'absolute', right: -6, bottom: -4, paddingHorizontal: 7, paddingVertical: 2, borderRadius: 999, backgroundColor: colors.bgSurface2, borderWidth: 1, borderColor: colors.borderStrong },
   loyalty: { gap: 10 },
   row: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   cityRow: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingLeft: 16 },

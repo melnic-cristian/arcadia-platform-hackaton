@@ -12,6 +12,10 @@ export type LoginBody = z.infer<typeof LoginBody>;
 export const DemoSocialBody = z.strictObject({ provider: z.enum(['google', 'apple']) });
 export type DemoSocialBody = z.infer<typeof DemoSocialBody>;
 
+/** Test account shown under the sign-in form of the internal apps, for the jury. Only while DEMO_CREDENTIALS=on. */
+export const DemoCredentials = z.object({ email: z.string(), password: z.string() });
+export type DemoCredentials = z.infer<typeof DemoCredentials>;
+
 export const RegisterBody = z.strictObject({
   firstName: z.string().trim().min(1).max(60),
   lastName: z.string().trim().max(60).optional(),

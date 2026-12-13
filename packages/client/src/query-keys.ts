@@ -5,7 +5,7 @@
 type F = object | undefined;
 
 export const qk = {
-  platform: { me: ['platform', 'me'] as const, aiStatus: ['platform', 'ai-status'] as const },
+  platform: { me: ['platform', 'me'] as const, aiStatus: ['platform', 'ai-status'] as const, demoCredentials: (app: string) => ['platform', 'demo-credentials', app] as const },
   management: {
     all: ['management'] as const,
     filters: ['management', 'filters'] as const,

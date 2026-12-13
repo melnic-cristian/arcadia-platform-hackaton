@@ -36,6 +36,7 @@ export function LoginPage() {
       <Field label="Password" type="password" value={password} onChange={setPassword} autoComplete="current-password" />
       {error ? <p className="error">{error}</p> : null}
       <button type="submit" className="btn" disabled={busy || !email.trim() || !password}>{busy ? 'Signing in…' : 'Sign in'}</button>
+      <TestAccount app="artist" onUse={(e, pw) => { setEmail(e); setPassword(pw); }} />
     </form>
   );
 }
@@ -212,6 +213,21 @@ function Done({ name }: { name: string }) {
       {finish.isError ? <p className="error">{errorText(finish.error)}</p> : null}
       <div style={{ flex: 1, minHeight: 24 }} />
       <Button disabled={finish.isPending} onClick={() => finish.mutate()}>{finish.isPending ? 'Opening…' : 'Go to your home'}</Button>
+    </div>
+  );
+}
+
+/** For the jury: the test account, shown under the form only while the API has DEMO_CREDENTIALS=on. */
+function TestAccount({ app, onUse }: { app: 'management' | 'scout' | 'artist'; onUse: (email: string, password: string) => void }) {
+  const api = useApi();
+  const q = useQuery({ queryKey: qk.platform.demoCredentials(app), queryFn: () => api.platform.demoCredentials(app), retry: false, staleTime: Infinity });
+  if (!q.data) return null;
+  return (
+    <div className="test-account">
+      <span className="test-account-title">Test account credentials</span>
+      <div className="test-account-row"><span>Email</span><code>{q.data.email}</code></div>
+      <div className="test-account-row"><span>Password</span><code>{q.data.password}</code></div>
+      <button type="button" className="test-account-use" onClick={() => onUse(q.data!.email, q.data!.password)}>Use test account</button>
     </div>
   );
 }

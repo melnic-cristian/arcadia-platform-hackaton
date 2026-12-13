@@ -28,3 +28,11 @@
   commits; a failed send never fails the request. Sender is `MAIL_FROM` (default `onboarding@resend.dev`, which only
   delivers to the Resend account's own address until a domain is verified). Without the key nothing changes: the link
   and QR code on the Scout "Signed" page still work.
+
+## Jury access (13 Dec)
+
+- `GET /auth/demo-credentials/:app` (management, scout, artist) returns that app's test account from the API's own
+  variables; the internal apps' sign-in pages show it under the form ("Test account credentials", "Use test account").
+  Only while `DEMO_CREDENTIALS=on` on `api`; off by default. Turn it off after judging: the boxes disappear, no release.
+- `POST /auth/demo-social`: the Fan app's Google / Apple buttons sign into the demo fan. `DEMO_SOCIAL_LOGIN=off` turns it off.
+- No password is in the repo or the app bundles; both come from the API at run time.

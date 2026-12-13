@@ -1,6 +1,8 @@
+import { qk } from '@client';
+import { useQuery } from '@tanstack/react-query';
 import { useState, type FormEvent } from 'react';
 import { errorText } from '@shared/copy';
-import { useAuth } from '../lib/api';
+import { useApi, useAuth } from '../lib/api';
 import { Button, Field } from '../ui/ui';
 
 export function LoginPage() {
@@ -34,6 +36,22 @@ export function LoginPage() {
       <Field label="Password" value={password} onChange={setPassword} type="password" autoComplete="current-password" />
       {error ? <p className="error">{error}</p> : null}
       <Button type="submit" className="full" disabled={busy || !email.trim() || !password}>{busy ? 'Signing in…' : 'Sign in'}</Button>
+      <TestAccount app="scout" onUse={(e, pw) => { setEmail(e); setPassword(pw); }} />
     </form>
+  );
+}
+
+/** For the jury: the test account, shown under the form only while the API has DEMO_CREDENTIALS=on. */
+function TestAccount({ app, onUse }: { app: 'management' | 'scout' | 'artist'; onUse: (email: string, password: string) => void }) {
+  const api = useApi();
+  const q = useQuery({ queryKey: qk.platform.demoCredentials(app), queryFn: () => api.platform.demoCredentials(app), retry: false, staleTime: Infinity });
+  if (!q.data) return null;
+  return (
+    <div className="test-account">
+      <span className="test-account-title">Test account credentials</span>
+      <div className="test-account-row"><span>Email</span><code>{q.data.email}</code></div>
+      <div className="test-account-row"><span>Password</span><code>{q.data.password}</code></div>
+      <button type="button" className="test-account-use" onClick={() => onUse(q.data!.email, q.data!.password)}>Use test account</button>
+    </div>
   );
 }

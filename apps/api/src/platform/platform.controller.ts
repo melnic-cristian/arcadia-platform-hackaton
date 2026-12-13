@@ -5,6 +5,8 @@ import {
   ForbiddenException,
   Get,
   HttpCode,
+  NotFoundException,
+  Param,
   Patch,
   Post,
   Query,
@@ -56,6 +58,19 @@ export class PlatformController {
     const user = await db.one<{ id: string }>('select id from users where id = $1 and role = $2 and deleted_at is null', [seedId('user-fan-demo'), 'fan']);
     if (!user) throw new UnauthorizedException('The demo account is not set up');
     return createSession(user.id);
+  }
+
+  /** For the jury: the test account of an internal app, shown under its sign-in form. Only while DEMO_CREDENTIALS=on. */
+  @Public()
+  @Get('auth/demo-credentials/:app')
+  demoCredentials(@Param('app') app: string): auth.DemoCredentials {
+    const c = config();
+    const pairs: Record<string, [string | undefined, string | undefined]> = {
+      management: [c.MANAGER_EMAIL, c.MANAGER_PASSWORD], scout: [c.SCOUT_EMAIL, c.SCOUT_PASSWORD], artist: [c.ARTIST_DEMO_EMAIL, c.ARTIST_DEMO_PASSWORD],
+    };
+    const [email, password] = pairs[app] ?? [];
+    if (c.DEMO_CREDENTIALS !== 'on' || !email || !password) throw new NotFoundException('No test account');
+    return { email, password };
   }
 
   @Public()

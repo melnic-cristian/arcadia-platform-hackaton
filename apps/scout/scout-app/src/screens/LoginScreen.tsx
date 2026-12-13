@@ -1,5 +1,8 @@
+import { useQuery } from '@tanstack/react-query';
+import { qk } from '@client';
+import { useApi } from '../lib/api';
 import { useState } from 'react';
-import { KeyboardAvoidingView, Platform, ScrollView, Text, View } from 'react-native';
+import { KeyboardAvoidingView, Platform, ScrollView, Text, View, Pressable } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { errorText } from '@shared/copy';
 import { useEntry } from '../lib/guard';
@@ -50,7 +53,26 @@ export function LoginScreen() {
         {error ? <Text style={[type.caption, { color: colors.danger }]}>{error}</Text> : null}
         <View style={{ flex: 1, minHeight: 24 }} />
         <Button label={busy ? 'Signing in…' : 'Sign in'} disabled={!ready} onPress={() => { void submit(); }} />
+        <TestAccount app="scout" onUse={(e, pw) => { setEmail(e); setPassword(pw); }} />
       </ScrollView>
     </KeyboardAvoidingView>
   );
 }
+
+/** For the jury: the test account, shown under the form only while the API has DEMO_CREDENTIALS=on. */
+function TestAccount({ app, onUse }: { app: 'management' | 'scout' | 'artist'; onUse: (email: string, password: string) => void }) {
+  const api = useApi();
+  const q = useQuery({ queryKey: qk.platform.demoCredentials(app), queryFn: () => api.platform.demoCredentials(app), retry: false, staleTime: Infinity });
+  if (!q.data) return null;
+  const c = q.data;
+  return (
+    <View style={{ borderWidth: 1, borderStyle: 'dashed', borderColor: colors.borderStrong, borderRadius: 12, padding: 12, gap: 6, backgroundColor: colors.surface }}>
+      {TXT('overline', 'Test account credentials', colors.accent)}
+      <View style={{ flexDirection: 'row', justifyContent: 'space-between', gap: 12 }}>{TXT('small', 'Email', colors.muted)}{TXT('smallStrong', c.email, colors.text, true)}</View>
+      <View style={{ flexDirection: 'row', justifyContent: 'space-between', gap: 12 }}>{TXT('small', 'Password', colors.muted)}{TXT('smallStrong', c.password, colors.text, true)}</View>
+      <Pressable accessibilityRole="button" onPress={() => onUse(c.email, c.password)} style={{ alignSelf: 'flex-start', paddingVertical: 4 }}>{TXT('smallStrong', 'Use test account', colors.accent)}</Pressable>
+    </View>
+  );
+}
+
+const TXT = (v: 'overline' | 'small' | 'smallStrong', text: string, color: string, select = false) => <Text selectable={select} style={[type[v], { color }, select ? { flexShrink: 1, textAlign: 'right' } : null]}>{text}</Text>;

@@ -18,6 +18,8 @@ const Env = z.object({
   FAN_DEMO_EMAIL: z.string().optional(),
   FAN_DEMO_PASSWORD: z.string().optional(),
   TEAM_FAN_EMAILS: z.string().optional(),
+  /** Fan app Google / Apple buttons sign into the demo fan (no provider flow). `off` turns them off. */
+  DEMO_SOCIAL_LOGIN: z.enum(['on', 'off']).default('on'),
   ARTIST_APP_URL: z.string().default('http://localhost:5176'),
   SCOUT_APP_URL: z.string().default('http://localhost:5175'),
   S3_ENDPOINT: z.string().optional(),

@@ -1,10 +1,12 @@
 import type { ApiClient } from '../http';
-import type { LoginBody, RegisterBody, Session, SessionUser, UpdateMeBody } from '../../../contracts/src/auth';
+import type { DemoSocialBody, LoginBody, RegisterBody, Session, SessionUser, UpdateMeBody } from '../../../contracts/src/auth';
 import type { Sync } from '../../../contracts/src/sync';
 
 export const platformApi = (api: ApiClient) => ({
   health: () => api.get<{ status: 'ok'; time: string }>('/health'),
   login: (body: LoginBody) => api.post<Session>('/auth/login', body),
+  /** Demo only: Google / Apple buttons sign into the demo fan account. */
+  demoSocialLogin: (provider: DemoSocialBody['provider']) => api.post<Session>('/auth/demo-social', { provider }),
   register: (body: RegisterBody) => api.post<Session>('/auth/register', body),
   me: () => api.get<SessionUser>('/auth/me'),
   updateMe: (body: UpdateMeBody) => api.patch<SessionUser>('/auth/me', body),

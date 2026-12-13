@@ -7,6 +7,8 @@ interface SessionState {
   ready: boolean;
   user: SessionUser | null;
   signIn: (email: string, password: string) => Promise<void>;
+  /** Demo: Google / Apple sign straight into the demo fan account. */
+  signInDemo: (provider: 'google' | 'apple') => Promise<void>;
   register: (body: RegisterBody) => Promise<void>;
   signOut: () => Promise<void>;
   refreshUser: () => Promise<void>;
@@ -50,6 +52,11 @@ export function SessionProvider({ children }: { children: React.ReactNode }) {
     finishOnboarding: () => setOnboarding(false),
     async signIn(email, password) {
       const s = await api.login({ email: email.trim(), password, app: 'fan' });
+      await tokenStore.set(s.token);
+      setUser(s.user);
+    },
+    async signInDemo(provider) {
+      const s = await api.demoSocialLogin(provider);
       await tokenStore.set(s.token);
       setUser(s.user);
     },

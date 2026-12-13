@@ -1,5 +1,6 @@
-import React from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import React, { useState } from 'react';
+import { ActivityIndicator, Pressable, StyleSheet, View } from 'react-native';
+import { useSession } from '../lib/session';
 import { SvgXml } from 'react-native-svg';
 import { colors, radius } from '@ui/tokens';
 import { Text } from './Text';
@@ -12,9 +13,23 @@ const GOOGLE = `<svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><pat
 
 const LABEL: Record<Provider, string> = { apple: 'Apple', google: 'Google' };
 
-/** Placeholder: Sign in with Apple / Google is not wired to the API yet; the buttons do nothing yet. */
+/** Demo: Apple / Google sign straight into the demo fan account (no provider flow yet; see the API's auth/demo-social). */
 export function SocialAuth({ mode, dividerLabel }: { mode: 'login' | 'signup'; dividerLabel: string }) {
   const verb = mode === 'login' ? 'Continue' : 'Sign up';
+  const { signInDemo } = useSession();
+  const [busy, setBusy] = useState<Provider | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const go = async (p: Provider) => {
+    if (busy) return;
+    setBusy(p);
+    setError(null);
+    try {
+      await signInDemo(p);
+    } catch (e) {
+      setError(e instanceof Error ? e.message : 'Could not sign in. Try again.');
+      setBusy(null);
+    }
+  };
   const divider = <View style={s.divider}><View style={s.line} /><Text variant="caption" tone="subtle">{dividerLabel}</Text><View style={s.line} /></View>;
   return (
     <View style={s.wrap}>
@@ -24,14 +39,15 @@ export function SocialAuth({ mode, dividerLabel }: { mode: 'login' | 'signup'; d
           key={p}
           accessibilityRole="button"
           accessibilityLabel={`${verb} with ${LABEL[p]}`}
-          accessibilityHint="Coming soon"
-          onPress={() => undefined}
+          disabled={busy != null}
+          onPress={() => void go(p)}
           style={({ pressed, hovered }: { pressed: boolean; hovered?: boolean }) => [s.button, (pressed || hovered) && s.pressed]}
         >
-          <SvgXml xml={p === 'apple' ? APPLE : GOOGLE} width={20} height={20} />
+          {busy === p ? <ActivityIndicator color={colors.textPrimary} /> : <SvgXml xml={p === 'apple' ? APPLE : GOOGLE} width={20} height={20} />}
           <Text variant="button" tone="primary">{verb} with {LABEL[p]}</Text>
         </Pressable>
       ))}
+      {error ? <Text variant="small" tone="danger">{error}</Text> : null}
       {mode === 'signup' ? divider : null}
     </View>
   );

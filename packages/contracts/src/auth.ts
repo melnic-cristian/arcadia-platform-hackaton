@@ -8,6 +8,10 @@ export const LoginBody = z.strictObject({
 });
 export type LoginBody = z.infer<typeof LoginBody>;
 
+/** Fan app "Continue with Google / Apple" in the demo: signs straight into the demo fan account, no provider flow. */
+export const DemoSocialBody = z.strictObject({ provider: z.enum(['google', 'apple']) });
+export type DemoSocialBody = z.infer<typeof DemoSocialBody>;
+
 export const RegisterBody = z.strictObject({
   firstName: z.string().trim().min(1).max(60),
   lastName: z.string().trim().max(60).optional(),

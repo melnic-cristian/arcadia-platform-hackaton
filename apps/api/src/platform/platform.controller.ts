@@ -11,6 +11,8 @@ import {
   UnauthorizedException,
 } from '@nestjs/common';
 import { compare, hash } from 'bcryptjs';
+import { config } from '../core/config';
+import { seedId } from '../core/ids';
 import { AuthUser, CurrentUser, Public, Roles } from '../core/auth';
 import { db, tx } from '../core/db';
 import { llmStatus } from '../core/llm';
@@ -41,6 +43,18 @@ export class PlatformController {
     const ok = user ? await compare(body.password, user.password).catch(() => false) : false;
     if (!user || !ok) throw new UnauthorizedException('Wrong e-mail or password');
     if (!common.APP_ROLES[body.app].includes(user.role)) throw new ForbiddenException('This account cannot sign in to this app');
+    return createSession(user.id);
+  }
+
+  /** Demo: "Continue with Google / Apple" in the Fan app signs into the seeded demo fan. No provider flow, no password in the app. */
+  @Public()
+  @Post('auth/demo-social')
+  @HttpCode(200)
+  async demoSocial(@Body() raw: unknown) {
+    parse(auth.DemoSocialBody, raw);
+    if (config().DEMO_SOCIAL_LOGIN === 'off') throw new ForbiddenException('Sign in with Google or Apple is not available yet');
+    const user = await db.one<{ id: string }>('select id from users where id = $1 and role = $2 and deleted_at is null', [seedId('user-fan-demo'), 'fan']);
+    if (!user) throw new UnauthorizedException('The demo account is not set up');
     return createSession(user.id);
   }
 

@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#0b0b0b" />
+    <meta name="description" content="Explore Arcadia Sound’s four connected apps, built by Team Callantis for Hackstage 2026." />
+    <meta property="og:title" content="Arcadia Sound — Hackstage 2026" />
+    <meta property="og:description" content="Open the Arcadia Sound apps built by Team Callantis for Hackstage 2026." />
+    <link rel="icon" href="/mark.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="/showcase.css" />
+    <title>Arcadia Sound — Hackstage 2026</title>
+  </head>
+  <body>
+    <svg class="icon-library" aria-hidden="true" width="0" height="0">
+      <symbol id="mark" viewBox="0 0 24 24">
+        <path d="M2 10v4m5-7v10m5-15v20m5-15v10m5-7v4" />
+      </symbol>
+      <symbol id="arrow" viewBox="0 0 24 24">
+        <path d="M7 17 17 7M7 7h10v10" />
+      </symbol>
+      <symbol id="management" viewBox="0 0 24 24">
+        <path d="M3 3v18h18M8 16v-3m5 3V9m5 7V5" />
+      </symbol>
+      <symbol id="scout" viewBox="0 0 24 24">
+        <circle cx="12" cy="12" r="9" />
+        <path d="m15.6 8.4-2 5.2-5.2 2 2-5.2 5.2-2Z" />
+      </symbol>
+      <symbol id="artist" viewBox="0 0 24 24">
+        <rect x="9" y="3" width="6" height="12" rx="3" />
+        <path d="M6 11v1a6 6 0 0 0 12 0v-1m-6 7v3m-3 0h6" />
+      </symbol>
+      <symbol id="fan" viewBox="0 0 24 24">
+        <path d="M14 7v2m0 2v2m0 2v2M3 7h18v3a2 2 0 0 0 0 4v3H3v-3a2 2 0 0 0 0-4V7Z" />
+      </symbol>
+      <symbol id="pause" viewBox="0 0 24 24">
+        <path d="M9 5v14m6-14v14" />
+      </symbol>
+      <symbol id="play" viewBox="0 0 24 24">
+        <path d="m9 5 10 7-10 7V5Z" />
+      </symbol>
+    </svg>
+
+    <div class="atmosphere" aria-hidden="true">
+      <svg class="wave" id="wave" viewBox="0 0 1400 480" preserveAspectRatio="xMidYMid slice" focusable="false">
+        <defs>
+          <linearGradient id="wave-light">
+            <stop offset="0%" stop-color="#969696" stop-opacity="0" />
+            <stop offset="27%" stop-color="#818181" stop-opacity=".22" />
+            <stop offset="60%" stop-color="#adadad" stop-opacity=".68" />
+            <stop offset="80%" stop-color="#d2d2d2" stop-opacity=".84" />
+            <stop offset="100%" stop-color="#686868" stop-opacity=".14" />
+          </linearGradient>
+        </defs>
+        <g id="wave-lines" fill="none" stroke="url(#wave-light)" stroke-width="1"></g>
+      </svg>
+    </div>
+
+    <div class="shell">
+      <header class="masthead">
+        <div class="wordmark">
+          <svg class="icon" aria-hidden="true"><use href="#mark" /></svg>
+          <span>Arcadia Sound</span>
+        </div>
+        <p class="edition">Hackstage 2026</p>
+      </header>
+
+      <main>
+        <header class="hero">
+          <h1>Arcadia <span>Sound.</span></h1>
+        </header>
+
+        <nav class="platforms" aria-labelledby="platforms-title">
+          <div class="section-label">
+            <h2 id="platforms-title">Choose an app to open</h2>
+            <p id="link-hint">Opens in a new tab</p>
+          </div>
+          <ul class="platform-grid">
+            <li>
+              <a class="platform" href="https://management-web-production-9954a048.up.railway.app/" target="_blank" rel="noopener noreferrer" aria-describedby="link-hint">
+                <span class="platform-icon" aria-hidden="true"><svg class="icon"><use href="#management" /></svg></span>
+                <h3>Management</h3>
+                <p>Track ticket sales and turn insights into fan campaigns.</p>
+                <span class="platform-action" aria-hidden="true">Open app <svg class="icon"><use href="#arrow" /></svg></span>
+              </a>
+            </li>
+            <li>
+              <a class="platform" href="https://arcadia-scout.callantis.ro/" target="_blank" rel="noopener noreferrer" aria-describedby="link-hint">
+                <span class="platform-icon" aria-hidden="true"><svg class="icon"><use href="#scout" /></svg></span>
+                <h3>Talent Scout</h3>
+                <p>Discover emerging artists and follow them through to signing.</p>
+                <span class="platform-action" aria-hidden="true">Open app <svg class="icon"><use href="#arrow" /></svg></span>
+              </a>
+            </li>
+            <li>
+              <a class="platform" href="https://arcadia-artist.callantis.ro/" target="_blank" rel="noopener noreferrer" aria-describedby="link-hint">
+                <span class="platform-icon" aria-hidden="true"><svg class="icon"><use href="#artist" /></svg></span>
+                <h3>Artist <span>Mira Vale</span></h3>
+                <p>See Mira’s show schedule, release performance and news.</p>
+                <span class="platform-action" aria-hidden="true">Open app <svg class="icon"><use href="#arrow" /></svg></span>
+              </a>
+            </li>
+            <li>
+              <a class="platform" href="https://web-fan-production.up.railway.app/" target="_blank" rel="noopener noreferrer" aria-describedby="link-hint">
+                <span class="platform-icon" aria-hidden="true"><svg class="icon"><use href="#fan" /></svg></span>
+                <h3>Fan</h3>
+                <p>Find shows, book tickets and unlock fan offers.</p>
+                <span class="platform-action" aria-hidden="true">Open app <svg class="icon"><use href="#arrow" /></svg></span>
+              </a>
+            </li>
+          </ul>
+        </nav>
+      </main>
+
+      <footer class="footer">
+        <p>Built by <strong>Team Callantis</strong></p>
+        <button class="motion-control" type="button" id="motion-control" hidden>
+          <svg class="icon" aria-hidden="true"><use href="#pause" /></svg>
+          <span>Pause motion</span>
+        </button>
+      </footer>
+    </div>
+
+    <script type="module" src="/wave.js"></script>
+  </body>
+</html>
